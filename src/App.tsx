@@ -136,18 +136,22 @@ function Conveyor({x,z,rotation=0}:{x:number;z:number;rotation?:number}){
     {[-2,0,2].map((p)=><group key={p} position={[p,.5,0]}><mesh position={[0,.18,0]}><boxGeometry args={[.12,.8,.12]}/><meshStandardMaterial color="#596568"/></mesh><mesh position={[0,.6,0]}><boxGeometry args={[.55,.08,.85]}/><meshStandardMaterial color="#747e7f"/></mesh></group>)}
   </group>
 }
+
 function PerimeterFence(){
   return <group>
     {Array.from({length:16},(_,i)=><group key={'fenceN'+i} position={[-14+i*1.87,0,-19]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
-    {Array.from({length:16},(_,i)=><group key={'fenceS'+i} position={[-14+i*1.87,0,19]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
+    {Array.from({length:16},(_,i)=><group key={'fenceS'+i} position={[-14+i*1.87,0,19]}>{Math.abs(-14+i*1.87)<2.8?null:<mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh>}</group>)}
     {[-17,-13,-9,-5,-1,3,7,11,15].map((z,i)=><group key={'fenceW'+i} position={[-14.5,0,z]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
     {[-17,-13,-9,-5,-1,3,7,11,15].map((z,i)=><group key={'fenceE'+i} position={[14.5,0,z]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
     {[.18,.72,1.26].map(y=><group key={y}>
+      <mesh position={[-8.25,y,19]}><boxGeometry args={[11.5,.045,.045]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
+      <mesh position={[8.25,y,19]}><boxGeometry args={[11.5,.045,.045]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
       <mesh position={[0,y,-19]}><boxGeometry args={[29,.045,.045]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
-      <mesh position={[0,y,19]}><boxGeometry args={[29,.045,.045]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
       <mesh position={[-14.5,y,0]}><boxGeometry args={[.045,.045,38]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
       <mesh position={[14.5,y,0]}><boxGeometry args={[.045,.045,38]}/><meshStandardMaterial color="#899393" metalness={.4}/></mesh>
     </group>)}
+    <mesh position={[-2.1,.8,18.92]}><boxGeometry args={[.12,1.45,.12]}/><meshStandardMaterial color="#d8d5cb"/></mesh>
+    <mesh position={[2.1,.8,18.92]}><boxGeometry args={[.12,1.45,.12]}/><meshStandardMaterial color="#d8d5cb"/></mesh>
   </group>
 }
 function WalkableMascot(){
@@ -171,54 +175,123 @@ function WalkableMascot(){
     <mesh position={[.13,.12,.03]}><boxGeometry args={[.16,.24,.28]}/><meshStandardMaterial color="#252525"/></mesh>
   </group>
 }
+
+function Gatehouse({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.65,0]} castShadow><boxGeometry args={[1.8,1.3,1.5]}/><meshStandardMaterial color="#dedbd2" roughness={.9}/></mesh>
+    <mesh position={[0,1.34,0]}><boxGeometry args={[1.95,.12,1.65]}/><meshStandardMaterial color="#59666a" metalness={.25}/></mesh>
+    <mesh position={[0,.82,.77]}><boxGeometry args={[.9,.48,.035]}/><meshStandardMaterial color="#526d79" roughness={.3}/></mesh>
+    <mesh position={[0,.16,1.25]}><boxGeometry args={[3.8,.12,.12]}/><meshStandardMaterial color="#e84c91"/></mesh>
+  </group>
+}
+function Weighbridge({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.12,0]} castShadow><boxGeometry args={[3.2,.24,7.2]}/><meshStandardMaterial color="#555d60" roughness={.9}/></mesh>
+    <mesh position={[0,.27,0]}><boxGeometry args={[2.9,.08,6.8]}/><meshStandardMaterial color="#9a9d99" roughness={.85}/></mesh>
+    {[-1.2,1.2].map(v=><mesh key={v} position={[v,.36,0]}><boxGeometry args={[.06,.06,6.5]}/><meshStandardMaterial color="#e5c65c"/></mesh>)}
+  </group>
+}
+function BatchPlant({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,1.45,0]} castShadow><boxGeometry args={[1.15,2.4,1.05]}/><meshStandardMaterial color="#7b898b" metalness={.25} roughness={.65}/></mesh>
+    <mesh position={[0,2.8,0]}><boxGeometry args={[1.65,.35,1.45]}/><meshStandardMaterial color="#d1d0c8" metalness={.2}/></mesh>
+    <mesh position={[0,3.18,0]}><cylinderGeometry args={[.38,.48,.45,12]}/><meshStandardMaterial color="#687679" metalness={.3}/></mesh>
+    {[-.42,.42].map(v=><mesh key={v} position={[v,.62,.35]}><boxGeometry args={[.09,1.15,.09]}/><meshStandardMaterial color="#515f63" metalness={.35}/></mesh>)}
+    <mesh position={[.88,.8,0]} rotation={[0,0,-.38]}><boxGeometry args={[1.9,.14,.22]}/><meshStandardMaterial color="#424c4e" metalness={.3}/></mesh>
+  </group>
+}
+function AggregateBay({x,z,color="#9b8c73"}:{x:number;z:number;color?:string}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.38,0]}><boxGeometry args={[2.35,.76,2.2]}/><meshStandardMaterial color="#8b8d87" roughness={1}/></mesh>
+    <mesh position={[0,.82,0]}><boxGeometry args={[2.05,.1,1.9]}/><meshStandardMaterial color={color} roughness={1}/></mesh>
+    <mesh position={[0,.9,0]}><sphereGeometry args={[.82,12,8]}/><meshStandardMaterial color={color} roughness={1}/></mesh>
+  </group>
+}
+function DrainChannel({x,z,length,rotation=0}:{x:number;z:number;length:number;rotation?:number}){
+  return <group position={[x,.015,z]} rotation={[0,rotation,0]}>
+    <mesh><boxGeometry args={[.22,.08,length]}/><meshStandardMaterial color="#626b68" roughness={1}/></mesh>
+    <mesh position={[0,.05,0]}><boxGeometry args={[.1,.025,length-.15]}/><meshStandardMaterial color="#303d3b" roughness={1}/></mesh>
+  </group>
+}
+
+
 function Factory({locations,selected,onSelect,characterMode,showPins}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean;showPins:boolean}){
-  // The arrangement follows the portrait satellite image: long production roofs in the
-  // upper half, a broad open work yard in the middle, and separate sheds along the south.
-  const pinSlots:[number,number][]=[[-12,17],[-9,15],[-12,11],[-8,11],[-4,11],[-12,5],[-7,7],[-2,16],[-12,1],[-9,-3],[9,10],[8,4],[1,-17],[-3,-4],[-7,-16],[-11,-7],[-8,-10],[-4,-15],[0,-15],[4,-15],[12,-17],[11,14],[6,-2],[2,2],[5,9],[10,7],[7,-5],[3,-9],[8,-12],[11,-8],[-1,14],[-5,16],[4,-10],[-2,-12],[13,4],[13,8],[-10,17],[0,-17],[5,-17],[10,-12]]
-  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:pinSlots[i%pinSlots.length][0],z:pinSlots[i%pinSlots.length][1]})),[locations])
+  // Approximate site zoning follows the supplied satellite reference: production sheds
+  // along the rear/north edge, processing at the west, an open central logistics yard,
+  // support buildings and vehicle access toward the south, and a green drainage edge east.
+  const facilitySlots:[number,number][]=[
+    [0,18],[-9,16],[-12,13],[-5,16],[8,17],[-12,5],[2,17],[-7,12],[-10,1],[-10,-3],
+    [-8,8],[-8,-13],[-12,-8],[-5,-6],[-12,-5],[-12,-1],[-9,2],[-9,-8],[-7,-6],[-1,-7],
+    [13,2],[-2,16],[0,-3],[6,-2],[5,8],[-5,8],[6,-7],[-3,-7],[4,-13],[10,-5],
+    [-9,-13],[-4,-6],[1,-6],[10,-13],[13,0],[-12,3],[9,8],[-1,-5],[10,-9],[11,7]
+  ]
+  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:facilitySlots[i%facilitySlots.length][0],z:facilitySlots[i%facilitySlots.length][1]})),[locations])
   return <>
     <color attach="background" args={['#c8d5d0']}/>
-    <fog attach="fog" args={['#c8d5d0',42,82]}/>
-    <ambientLight intensity={1.25}/>
-    <directionalLight position={[12,24,10]} intensity={2.1} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow><planeGeometry args={[34,44]}/><meshStandardMaterial color="#71806b"/></mesh>
-    <mesh position={[0,-.12,0]} receiveShadow><boxGeometry args={[29,.2,39]}/><meshStandardMaterial color="#b5aa96"/></mesh>
-    {/* perimeter access and internal concrete circulation */}
-    <mesh position={[0,-.005,2]}><boxGeometry args={[25,.035,3.1]}/><meshStandardMaterial color="#777a78"/></mesh>
-    <mesh position={[-10,-.002,0]}><boxGeometry args={[2.1,.04,34]}/><meshStandardMaterial color="#858681"/></mesh>
-    <mesh position={[10,-.002,1]}><boxGeometry args={[2,.04,29]}/><meshStandardMaterial color="#858681"/></mesh>
-    {/* north / upper production sheds */}
-    <Building x={-10} z={-12} w={2.6} d={11.5} h={1.45}/>
-    <Building x={-6.1} z={-11.2} w={4.4} d={12.4} h={1.8}/>
-    <Building x={-.3} z={-9.6} w={5.2} d={15.4} h={2.5} roof="#626d75"/>
-    <Building x={5.1} z={-8.8} w={5.5} d={14.2} h={2.3} roof="#626d75"/>
-    <Building x={10.2} z={-12.2} w={2.7} d={7.8} h={1.4}/>
-    {/* loading canopy and smaller west-side work sheds */}
-    <Building x={-10.1} z={-2.2} w={3.1} d={4.2} h={1.15} roof="#7d8585"/>
-    <Building x={-6.4} z={-1.9} w={2.5} d={3.4} h={1.1}/>
-    {/* central open yard: aggregate / precast staging areas */}
-    <YardStack x={-8} z={5} count={3}/>
-    <YardStack x={-4.8} z={6.4} count={4}/>
-    <YardStack x={-.9} z={7.1} count={3}/>
-    <YardStack x={3.2} z={6.6} count={4}/>
-    <YardStack x={7.2} z={7.2} count={3}/>
-    <PipeStorage x={-1.5} z={12.3}/>
-    <YardTruck x={5.8} z={11.2}/>
-    <YardTruck x={-8.5} z={1.2}/>
-    <SafetyMarkings/>
-    <StorageSilo x={-11.3} z={-12.8}/>
-    <StorageSilo x={-9.3} z={-12.8}/>
-    <Conveyor x={-5.1} z={-8.1} rotation={-.22}/>
+    <fog attach="fog" args={['#c8d5d0',44,88]}/>
+    <ambientLight intensity={1.18}/>
+    <directionalLight position={[12,24,10]} intensity={2.05} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
+    {/* Site parcel, compacted yard and distinct working surfaces */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.28,0]} receiveShadow><planeGeometry args={[36,46]}/><meshStandardMaterial color="#71806b"/></mesh>
+    <mesh position={[0,-.16,0]} receiveShadow><boxGeometry args={[29,.22,39]}/><meshStandardMaterial color="#b6ad9c" roughness={1}/></mesh>
+    <mesh position={[0,-.035,-12.8]} receiveShadow><boxGeometry args={[26,.08,11.8]}/><meshStandardMaterial color="#8a8c86" roughness={.96}/></mesh>
+    <mesh position={[0,-.025,3.3]} receiveShadow><boxGeometry args={[25,.07,17.2]}/><meshStandardMaterial color="#999990" roughness={1}/></mesh>
+    <mesh position={[-8.7,-.018,-4.8]}><boxGeometry args={[10,.055,8.6]}/><meshStandardMaterial color="#827f75" roughness={1}/></mesh>
+    <mesh position={[8.5,-.018,-5.2]}><boxGeometry args={[9.5,.055,8.2]}/><meshStandardMaterial color="#858780" roughness={1}/></mesh>
+    <mesh position={[0,-.005,17.1]}><boxGeometry args={[25,.045,3.4]}/><meshStandardMaterial color="#777a78" roughness={1}/></mesh>
+    {/* Internal roads: south entrance spine, west/east circulation and cross-yard aisle */}
+    <mesh position={[0,.006,7.3]}><boxGeometry args={[3.4,.045,22.8]}/><meshStandardMaterial color="#666d6c" roughness={.94}/></mesh>
+    <mesh position={[-11.3,.006,-1]}><boxGeometry args={[2.2,.045,30]}/><meshStandardMaterial color="#707674" roughness={.94}/></mesh>
+    <mesh position={[11.3,.006,-1]}><boxGeometry args={[2.2,.045,30]}/><meshStandardMaterial color="#707674" roughness={.94}/></mesh>
+    <mesh position={[0,.008,2.2]}><boxGeometry args={[24,.05,2.6]}/><meshStandardMaterial color="#686f6d" roughness={.94}/></mesh>
+    {/* Rear production line: separate halls for paving/drycast, RCP, U-Ditch and piles */}
+    <Building x={-8.7} z={-13.2} w={5.1} d={9.6} h={2.05} roof="#707b80"/>
+    <Building x={-2.7} z={-13.2} w={5.0} d={10.2} h={2.25} roof="#626f76"/>
+    <Building x={3.1} z={-13.2} w={5.1} d={10.2} h={2.25} roof="#626f76"/>
+    <Building x={9.0} z={-13.2} w={4.8} d={9.8} h={2.0} roof="#707b80"/>
+    {/* West process zone: AMP, aggregate handling, washing and crusher equipment */}
+    <Building x={-11.0} z={-4.0} w={3.0} d={4.6} h={1.35} roof="#7b8586"/>
+    <Building x={-11.0} z={-9.3} w={3.1} d={3.7} h={1.25} roof="#737f83"/>
+    <StorageSilo x={-12.1} z={-13.1}/>
+    <StorageSilo x={-10.2} z={-13.1}/>
+    <Conveyor x={-8.2} z={-8.1} rotation={-.28}/>
+    <AggregateBay x={-11.1} z={-1.1} color="#b3a28a"/>
+    <AggregateBay x={-8.6} z={-1.1} color="#8b8171"/>
+    <AggregateBay x={-11.1} z={2.0} color="#77756c"/>
+    <AggregateBay x={-8.6} z={2.0} color="#9c907d"/>
+    {/* Batching plants are grouped beside production, not scattered across the yard */}
+    <BatchPlant x={-5.4} z={-6.0}/>
+    <BatchPlant x={-1.8} z={-6.2}/>
+    <BatchPlant x={2.0} z={-6.1}/>
+    <BatchPlant x={5.8} z={-6.0}/>
+    <BatchPlant x={8.7} z={-5.8}/>
+    {/* Open central yard: separated precast stock bays with clear forklift/truck aisles */}
+    <YardStack x={-7.6} z={7.0} count={4}/>
+    <YardStack x={-4.7} z={8.0} count={3}/>
+    <YardStack x={4.7} z={7.0} count={4}/>
+    <YardStack x={8.0} z={8.0} count={3}/>
+    <PipeStorage x={-1.5} z={10.0}/>
+    <YardTruck x={5.6} z={11.5}/>
+    <YardTruck x={-5.5} z={4.2}/>
+    <Weighbridge x={2.0} z={14.4}/>
+    {/* South support zone: maintenance, spare parts, office/lab and vehicle parking */}
+    <Building x={-10.0} z={13.0} w={4.4} d={4.6} h={1.5} roof="#737d82"/>
+    <Building x={-4.6} z={13.4} w={3.6} d={4.0} h={1.35} roof="#8a9290"/>
+    <Building x={7.6} z={13.4} w={4.6} d={4.6} h={1.55} roof="#737d82"/>
+    <Building x={11.5} z={7.5} w={2.2} d={4.2} h={1.2} roof="#8a9290"/>
+    <Gatehouse x={-2.9} z={17.3}/>
+    <Gatehouse x={12.2} z={1.4}/>
+    {/* Marked parking courts and turning apron */}
+    {[-9,-7,-5,-3].map((x,i)=><mesh key={'parkS'+i} position={[x,.035,16.2]}><boxGeometry args={[.055,.018,2.8]}/><meshStandardMaterial color="#e9dfbf"/></mesh>)}
+    {[5,7,9,11].map((x,i)=><mesh key={'parkE'+i} position={[x,.035,16.1]}><boxGeometry args={[.055,.018,2.8]}/><meshStandardMaterial color="#e9dfbf"/></mesh>)}
+    {Array.from({length:10},(_,i)=><mesh key={'spine'+i} position={[0,.04,16-i*1.75]}><boxGeometry args={[.12,.02,.75]}/><meshStandardMaterial color="#e6d18a"/></mesh>)}
+    {Array.from({length:7},(_,i)=><mesh key={'cross'+i} position={[-1.2+i*.4,.045,2.2]}><boxGeometry args={[.18,.02,1.25]}/><meshStandardMaterial color="#e9e6dc"/></mesh>)}
+    {/* Perimeter, drainage channel and green eastern buffer */}
     <PerimeterFence/>
-    <mesh position={[-7,.12,10]}><cylinderGeometry args={[1.2,1.35,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
-    <mesh position={[-2,.12,11]}><cylinderGeometry args={[1.05,1.2,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
-    {/* south / lower buildings visible at the bottom of the satellite image */}
-    <Building x={-8.4} z={15.1} w={8.8} d={4.8} h={1.55} roof="#717c82"/>
-    <Building x={1.7} z={16.1} w={7.3} d={4.2} h={1.55} roof="#717c82"/>
-    <Building x={9.1} z={13.3} w={3.8} d={5.8} h={1.35}/>
-    <Building x={-11.7} z={10.7} w={2.3} d={5.1} h={1.05}/>
-    {/* eastern green edge / drainage corridor */}
-    {[-14,-9,-4,1,6,11,16].map((z,i)=><Tree key={i} x={13.1+(i%2)*.7} z={z}/>)}
+    <DrainChannel x={13.15} z={0} length={34}/>
+    <DrainChannel x={-13.3} z={0} length={34}/>
+    {[-15,-10,-5,0,5,10,15].map((z,i)=><Tree key={i} x={13.8+(i%2)*.25} z={z}/>)}
+    <SafetyMarkings/>
     {showPins&&pins.map(p=><group key={p.location_no} position={[p.x,.12,p.z]}>
       <mesh><cylinderGeometry args={[.19,.19,.08,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
       <Html position={[0,1.05,0]} center distanceFactor={23} style={{pointerEvents:'auto'}}>
