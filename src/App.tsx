@@ -156,8 +156,17 @@ export default function App(){
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
   const sendQuote=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();const fd=new FormData(e.currentTarget);const payload={customer_name:String(fd.get('name')),company_name:String(fd.get('company')||''),whatsapp:String(fd.get('whatsapp')),product_name:String(fd.get('product')||''),message:String(fd.get('message')||'')}
-    if(supabase){const {error}=await supabase.from('quote_requests').insert(payload);if(error){alert('Permintaan belum terkirim. Silakan hubungi WhatsApp sales.');return}}
-    setSent(true)
+    if(supabase){const {error}=await supabase.from('quote_requests').insert(payload);if(error){alert('Permintaan belum terkirim. Silakan hubungi WhatsApp sales.');return}setSent(true);return}
+    const message = [
+      'Halo PT Bumindo Sakti, saya ingin meminta penawaran.',
+      'Nama: '+payload.customer_name,
+      'Perusahaan: '+(payload.company_name||'-'),
+      'WhatsApp: '+payload.whatsapp,
+      'Produk/Jasa: '+(payload.product_name||'-'),
+      'Detail: '+(payload.message||'-')
+    ].join('\n')
+    window.open('https://wa.me/6285100248000?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
+    setQuote(false)
   }
   return <main className="app-shell">
     <header className="topbar"><a className="brand" href="#"><span className="brand-mark">BIS</span><span>BUMINDO<span className="brand-light">WORLD</span><small>VIRTUAL FACTORY EXPERIENCE</small></span></a><nav><a href="#explore">Explore</a><a href="#products">Products</a><a href="#about">About</a></nav><button className="quote-top" onClick={()=>setQuote(true)}>GET A QUOTE <ArrowUpRight size={16}/></button><button className="mobile-menu" onClick={()=>setMenu(!menu)}><Menu/></button></header>
