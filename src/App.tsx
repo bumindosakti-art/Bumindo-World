@@ -31,50 +31,91 @@ const fallbackProducts: Product[] = [
 ['Survey Pemetaan','survey-pemetaan','Jasa','Layanan survey dan pemetaan.']
 ].map(([name,slug,category,short_description],i)=>({name,slug,category,short_description,sort_order:i} as Product))
 
-const coords = (n:number) => {
-  // Approximate staging layout only; replace with traced coordinates from the approved site plan.
-  const col=(n-1)%8, row=Math.floor((n-1)/8)
-  return {x:(col-3.5)*2.25 + (row%2)*.65, z:(row-2.25)*2.15}
+// Reconstructed footprint based on the user's satellite screenshot.
+// Coordinates are relative to the site image; exact dimensions still need a measured site plan.
+function Building({x,z,w,d,h=1.6,roof='#69747a',wall='#c9c7c1'}:{x:number;z:number;w:number;d:number;h?:number;roof?:string;wall?:string}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,h/2,0]} castShadow receiveShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={wall} roughness={.9}/></mesh>
+    <mesh position={[0,h+.07,0]} castShadow><boxGeometry args={[w+.18,.16,d+.18]}/><meshStandardMaterial color={roof} roughness={.82}/></mesh>
+    {Array.from({length:Math.max(2,Math.floor(w/1.6))},(_,i)=><mesh key={i} position={[-w/2+.55+i*(w/Math.max(2,Math.floor(w/1.6)-1)),h*.48,d/2+.012]}><boxGeometry args={[.42,.62,.025]}/><meshStandardMaterial color="#59636a"/></mesh>)}
+    <mesh position={[0,.06,d/2+.03]}><boxGeometry args={[Math.min(2.2,w*.35),.12,.08]}/><meshStandardMaterial color="#e84c91"/></mesh>
+  </group>
 }
-
-function WalkableMascot(){\n  const ref=useRef<THREE.Group>(null)\n  const [,get]=useKeyboardControls<'forward' | 'backward' | 'left' | 'right'>()\n  useFrame((_,delta)=>{\n    if(!ref.current)return\n    const keys=get()\n    const speed=4*delta\n    if(keys.forward)ref.current.position.z-=speed\n    if(keys.backward)ref.current.position.z+=speed\n    if(keys.left)ref.current.position.x-=speed\n    if(keys.right)ref.current.position.x+=speed\n    ref.current.position.x=THREE.MathUtils.clamp(ref.current.position.x,-18,18)\n    ref.current.position.z=THREE.MathUtils.clamp(ref.current.position.z,-11,11)\n  })\n  return <group ref={ref} position={[0,.2,7]}>\n    <mesh position={[0,.55,0]} castShadow><capsuleGeometry args={[.24,.55,4,8]}/><meshStandardMaterial color="#e84c91"/></mesh>\n    <mesh position={[0,1.18,0]}><sphereGeometry args={[.28,16,16]}/><meshStandardMaterial color="#ffd8c3"/></mesh>\n    <mesh position={[0,1.45,0]}><cylinderGeometry args={[.34,.34,.15,16]}/><meshStandardMaterial color="#fff"/></mesh>\n  </group>\n}\n\nfunction Factory({locations, selected, onSelect, characterMode}:{locations:Location[],selected:number|null,onSelect:(n:number)=>void,characterMode:boolean}){
-  const nodes=useMemo(()=>locations.map(l=>({...l,...coords(l.location_no)})),[locations])
+function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
+  return <group position={[x,0,z]}>{Array.from({length:count},(_,i)=><mesh key={i} position={[0,.18+i*.34,0]} castShadow><boxGeometry args={[1.25,.28,.72]}/><meshStandardMaterial color={i%2?'#aaa9a3':'#c3c0b8'} roughness={1}/></mesh>)}</group>
+}
+function Tree({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}><mesh position={[0,.7,0]}><cylinderGeometry args={[.12,.18,1.4,7]}/><meshStandardMaterial color="#6b5744"/></mesh><mesh position={[0,1.65,0]}><sphereGeometry args={[.85,8,7]}/><meshStandardMaterial color="#587a55" roughness={1}/></mesh></group>
+}
+function WalkableMascot(){
+  const ref=useRef<THREE.Group>(null)
+  const [,get]=useKeyboardControls<'forward'|'backward'|'left'|'right'>()
+  useFrame((_,delta)=>{
+    if(!ref.current)return
+    const keys=get(), speed=4*delta
+    if(keys.forward)ref.current.position.z-=speed
+    if(keys.backward)ref.current.position.z+=speed
+    if(keys.left)ref.current.position.x-=speed
+    if(keys.right)ref.current.position.x+=speed
+    ref.current.position.x=THREE.MathUtils.clamp(ref.current.position.x,-13,13)
+    ref.current.position.z=THREE.MathUtils.clamp(ref.current.position.z,-18,18)
+  })
+  return <group ref={ref} position={[0,0,13]}>
+    <mesh position={[0,.68,0]} castShadow><capsuleGeometry args={[.25,.62,4,8]}/><meshStandardMaterial color="#e84c91"/></mesh>
+    <mesh position={[0,1.38,0]} castShadow><sphereGeometry args={[.29,18,14]}/><meshStandardMaterial color="#ffd8c3"/></mesh>
+    <mesh position={[0,1.69,0]}><cylinderGeometry args={[.34,.34,.14,16]}/><meshStandardMaterial color="#fff"/></mesh>
+    <mesh position={[-.13,.12,.03]}><boxGeometry args={[.16,.24,.28]}/><meshStandardMaterial color="#252525"/></mesh>
+    <mesh position={[.13,.12,.03]}><boxGeometry args={[.16,.24,.28]}/><meshStandardMaterial color="#252525"/></mesh>
+  </group>
+}
+function Factory({locations,selected,onSelect,characterMode}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean}){
+  // The arrangement follows the portrait satellite image: long production roofs in the
+  // upper half, a broad open work yard in the middle, and separate sheds along the south.
+  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:-10+(i%5)*5,z:-15+Math.floor(i/5)*4.1})),[locations])
   return <>
-    <color attach="background" args={['#c8e4ed']} />
-    <fog attach="fog" args={['#c8e4ed',28,65]} />
-    <ambientLight intensity={1.8}/>
-    <directionalLight position={[12,18,8]} intensity={2.2} castShadow/>
+    <color attach="background" args={['#c8d5d0']}/>
+    <fog attach="fog" args={['#c8d5d0',42,82]}/>
+    <ambientLight intensity={1.25}/>
+    <directionalLight position={[12,24,10]} intensity={2.1} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
     <Environment preset="city"/>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.18,0]} receiveShadow>
-      <planeGeometry args={[42,28]}/><meshStandardMaterial color="#8da66b"/>
-    </mesh>
-    <mesh position={[0,-.08,0]} receiveShadow>
-      <boxGeometry args={[21,.18,15]}/><meshStandardMaterial color="#c8b89e"/>
-    </mesh>
-    {Array.from({length:8},(_,i)=><mesh key={i} position={[-8+i*2.3,.035,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[.07,14]}/><meshBasicMaterial color="#eee2cc"/></mesh>)}
-    {nodes.map((p,i)=>{
-      const production=['production','processing','warehouse','storage'].includes(p.category) || /PRODUKSI|BATCHING|STONE CRUSHER|GUDANG|STOK/.test(p.name)
-      const w=production?1.7:1.05, h=production?1.25:.65, d=production?1.25:.9
-      return <group key={p.location_no} position={[p.x,0,p.z]}>
-        <mesh position={[0,h/2,0]} castShadow receiveShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={production?'#e7e5e1':'#f5f1e9'}/></mesh>
-        <mesh position={[0,h+.08,0]} rotation={[0,0,0]} castShadow><boxGeometry args={[w+.12,.18,d+.12]}/><meshStandardMaterial color="#687888" roughness={.8}/></mesh>
-        <mesh position={[0,h/2+.012,d/2+.012]}><boxGeometry args={[w*.86,h*.76,.025]}/><meshStandardMaterial color="#e84c91"/></mesh>
-        <mesh position={[0,.025,0]}><cylinderGeometry args={[.13,.13,.05,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
-        <Html position={[0,h+ .5,0]} center distanceFactor={18} style={{pointerEvents:'auto'}}>
-          <button className={selected===p.location_no?'pin pin-active':'pin'} onClick={(e)=>{e.stopPropagation();onSelect(p.location_no)}} title={p.name}>{p.location_no}</button>
-        </Html>
-      </group>
-    })}
-    <group position={[-10,.2,0]}>
-      <mesh position={[0,1,0]} castShadow><boxGeometry args={[.5,2,.5]}/><meshStandardMaterial color="#e84c91"/></mesh>
-      <mesh position={[0,2.15,0]}><sphereGeometry args={[.55,16,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
-    </group>
-    {characterMode && <group position={[0,.65,7]}>
-      <mesh position={[0,.5,0]}><capsuleGeometry args={[.24,.55,4,8]}/><meshStandardMaterial color="#e84c91"/></mesh>
-      <mesh position={[0,1.15,0]}><sphereGeometry args={[.28,16,16]}/><meshStandardMaterial color="#ffd8c3"/></mesh>
-      <mesh position={[0,1.42,0]}><cylinderGeometry args={[.34,.34,.15,16]}/><meshStandardMaterial color="#fff"/></mesh>
-    </group>}
-    <OrbitControls makeDefault minDistance={9} maxDistance={35} maxPolarAngle={Math.PI/2.08} target={[0,0,0]} />
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow><planeGeometry args={[34,44]}/><meshStandardMaterial color="#71806b"/></mesh>
+    <mesh position={[0,-.12,0]} receiveShadow><boxGeometry args={[29,.2,39]}/><meshStandardMaterial color="#b5aa96"/></mesh>
+    {/* perimeter access and internal concrete circulation */}
+    <mesh position={[0,-.005,2]}><boxGeometry args={[25,.035,3.1]}/><meshStandardMaterial color="#777a78"/></mesh>
+    <mesh position={[-10,-.002,0]}><boxGeometry args={[2.1,.04,34]}/><meshStandardMaterial color="#858681"/></mesh>
+    <mesh position={[10,-.002,1]}><boxGeometry args={[2,.04,29]}/><meshStandardMaterial color="#858681"/></mesh>
+    {/* north / upper production sheds */}
+    <Building x={-10} z={-12} w={2.6} d={11.5} h={1.45}/>
+    <Building x={-6.1} z={-11.2} w={4.4} d={12.4} h={1.8}/>
+    <Building x={-.3} z={-9.6} w={5.2} d={15.4} h={2.5} roof="#626d75"/>
+    <Building x={5.1} z={-8.8} w={5.5} d={14.2} h={2.3} roof="#626d75"/>
+    <Building x={10.2} z={-12.2} w={2.7} d={7.8} h={1.4}/>
+    {/* loading canopy and smaller west-side work sheds */}
+    <Building x={-10.1} z={-2.2} w={3.1} d={4.2} h={1.15} roof="#7d8585"/>
+    <Building x={-6.4} z={-1.9} w={2.5} d={3.4} h={1.1}/>
+    {/* central open yard: aggregate / precast staging areas */}
+    <YardStack x={-8} z={5} count={3}/>
+    <YardStack x={-4.8} z={6.4} count={4}/>
+    <YardStack x={-.9} z={7.1} count={3}/>
+    <YardStack x={3.2} z={6.6} count={4}/>
+    <YardStack x={7.2} z={7.2} count={3}/>
+    <mesh position={[-7,.12,10]}><cylinderGeometry args={[1.2,1.35,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
+    <mesh position={[-2,.12,11]}><cylinderGeometry args={[1.05,1.2,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
+    {/* south / lower buildings visible at the bottom of the satellite image */}
+    <Building x={-8.4} z={15.1} w={8.8} d={4.8} h={1.55} roof="#717c82"/>
+    <Building x={1.7} z={16.1} w={7.3} d={4.2} h={1.55} roof="#717c82"/>
+    <Building x={9.1} z={13.3} w={3.8} d={5.8} h={1.35}/>
+    <Building x={-11.7} z={10.7} w={2.3} d={5.1} h={1.05}/>
+    {/* eastern green edge / drainage corridor */}
+    {[-14,-9,-4,1,6,11,16].map((z,i)=><Tree key={i} x={13.1+(i%2)*.7} z={z}/>)}
+    {pins.map(p=><group key={p.location_no} position={[p.x,.12,p.z]}>
+      <mesh><cylinderGeometry args={[.19,.19,.08,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
+      <Html position={[0,1.05,0]} center distanceFactor={23} style={{pointerEvents:'auto'}}>
+        <button className={selected===p.location_no?'pin pin-active':'pin'} onClick={e=>{e.stopPropagation();onSelect(p.location_no)}} title={p.name}>{p.location_no}</button>
+      </Html>
+    </group>)}
+    {characterMode&&<WalkableMascot/>}
+    <OrbitControls makeDefault minDistance={10} maxDistance={48} maxPolarAngle={Math.PI/2.04} target={[0,0,0]}/>
   </>
 }
 
