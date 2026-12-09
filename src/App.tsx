@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html, Environment } from '@react-three/drei'
+import { OrbitControls, Html, Environment, KeyboardControls, useKeyboardControls } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { supabase } from './lib/supabase'
 import { MapPin, Menu, Search, ArrowUpRight, Move3D, Footprints, RotateCcw, MessageCircle, Building2, Package, X } from 'lucide-react'
@@ -35,7 +37,7 @@ const coords = (n:number) => {
   return {x:(col-3.5)*2.25 + (row%2)*.65, z:(row-2.25)*2.15}
 }
 
-function Factory({locations, selected, onSelect, characterMode}:{locations:Location[],selected:number|null,onSelect:(n:number)=>void,characterMode:boolean}) {
+function WalkableMascot(){\n  const ref=useRef<THREE.Group>(null)\n  const [,get]=useKeyboardControls()\n  useFrame((_,delta)=>{\n    if(!ref.current)return\n    const keys=get()\n    const speed=4*delta\n    if(keys.forward)ref.current.position.z-=speed\n    if(keys.backward)ref.current.position.z+=speed\n    if(keys.left)ref.current.position.x-=speed\n    if(keys.right)ref.current.position.x+=speed\n    ref.current.position.x=THREE.MathUtils.clamp(ref.current.position.x,-18,18)\n    ref.current.position.z=THREE.MathUtils.clamp(ref.current.position.z,-11,11)\n  })\n  return <group ref={ref} position={[0,.2,7]}>\n    <mesh position={[0,.55,0]} castShadow><capsuleGeometry args={[.24,.55,4,8]}/><meshStandardMaterial color="#e84c91"/></mesh>\n    <mesh position={[0,1.18,0]}><sphereGeometry args={[.28,16,16]}/><meshStandardMaterial color="#ffd8c3"/></mesh>\n    <mesh position={[0,1.45,0]}><cylinderGeometry args={[.34,.34,.15,16]}/><meshStandardMaterial color="#fff"/></mesh>\n  </group>\n}\n\nfunction Factory({locations, selected, onSelect, characterMode}:{locations:Location[],selected:number|null,onSelect:(n:number)=>void,characterMode:boolean}){
   const nodes=useMemo(()=>locations.map(l=>({...l,...coords(l.location_no)})),[locations])
   return <>
     <color attach="background" args={['#c8e4ed']} />
@@ -92,7 +94,7 @@ export default function App(){
     if(alive)setLoading(false)
   })();return()=>{alive=false}},[])
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
-  const sendQuote=async(e:React.FormEvent<HTMLFormElement>)=>{
+  const sendQuote=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();const fd=new FormData(e.currentTarget);const payload={customer_name:String(fd.get('name')),company_name:String(fd.get('company')||''),whatsapp:String(fd.get('whatsapp')),product_name:String(fd.get('product')||''),message:String(fd.get('message')||'')}
     if(supabase){const {error}=await supabase.from('quote_requests').insert(payload);if(error){alert('Permintaan belum terkirim. Silakan hubungi WhatsApp sales.');return}}
     setSent(true)
@@ -108,7 +110,7 @@ export default function App(){
     <section className="world-section" id="explore">
       <div className="section-head"><div><div className="eyebrow dark"><span/> INTERACTIVE FACTORY MAP</div><h2>EXPLORE OUR<br/><em>WORLD.</em></h2></div><p>Pick a location, explore the facility, and get to know how Bumindo builds infrastructure.</p></div>
       <div className="world-layout">
-        <div className="scene-wrap"><div className="scene-label"><span className="live-dot"/> LIVE FACTORY MAP <span>ISOMETRIC 3D PREVIEW</span></div><Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'}/></Canvas><div className="scene-controls"><button onClick={()=>setMode('camera')} className={mode==='camera'?'control-active':''}><Move3D size={16}/> FREE CAMERA</button><button onClick={()=>setMode('character')} className={mode==='character'?'control-active':''}><Footprints size={16}/> CHARACTER</button><span>DRAG TO ROTATE · SCROLL TO ZOOM</span></div></div>
+        <div className="scene-wrap"><div className="scene-label"><span className="live-dot"/> LIVE FACTORY MAP <span>ISOMETRIC 3D PREVIEW</span></div><KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}> <Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'}/></Canvas></KeyboardControls><div className="scene-controls"><button onClick={()=>setMode('camera')} className={mode==='camera'?'control-active':''}><Move3D size={16}/> FREE CAMERA</button><button onClick={()=>setMode('character')} className={mode==='character'?'control-active':''}><Footprints size={16}/> CHARACTER</button><span>{mode==='character'?'W A S D / ARROW KEYS TO WALK · DRAG TO ROTATE':'DRAG TO ROTATE · SCROLL TO ZOOM'}</span></div></div>
         <aside className="location-panel"><div className="panel-top"><div><span className="eyebrow dark">FACILITY DIRECTORY</span><h3>Find a place.</h3></div><span className="count">{locations.length.toString().padStart(2,'0')} LOCATIONS</span></div><label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search facility or number"/></label><div className="location-list">{filtered.map(l=><button key={l.location_no} className={selected===l.location_no?'location-row selected':'location-row'} onClick={()=>setSelected(l.location_no)}><span>{String(l.location_no).padStart(2,'0')}</span><b>{l.name}</b><ArrowUpRight size={14}/></button>)}</div>{active&&<div className="selected-info"><span>SELECTED FACILITY</span><b>{String(active.location_no).padStart(2,'0')} / {active.name}</b><p>Explore this point on the factory map. Detailed facility photos and production information can be added as assets become available.</p></div>}</aside>
       </div>
       <p className="map-disclaimer">Concept preview: facility positions are illustrative placeholders and will be aligned to the approved site-plan image and verified facility dimensions during 3D reconstruction.</p>
