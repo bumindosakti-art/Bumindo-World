@@ -216,82 +216,85 @@ function DrainChannel({x,z,length,rotation=0}:{x:number;z:number;length:number;r
 
 
 function Factory({locations,selected,onSelect,characterMode,showPins}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean;showPins:boolean}){
-  // Approximate site zoning follows the supplied satellite reference: production sheds
-  // along the rear/north edge, processing at the west, an open central logistics yard,
-  // support buildings and vehicle access toward the south, and a green drainage edge east.
+  // Layout redrawn from the isometric factory reference: production and precast
+  // storage occupy the left/rear, process plants and aggregate yards the right,
+  // finished-product stock sits centrally, and the gate/parking are at the front-right.
   const facilitySlots:[number,number][]=[
-    [0,18],[-9,16],[-12,13],[-5,16],[8,17],[-12,5],[2,17],[-7,12],[-10,1],[-10,-3],
-    [-8,8],[-8,-13],[-12,-8],[-5,-6],[-12,-5],[-12,-1],[-9,2],[-9,-8],[-7,-6],[-1,-7],
-    [13,2],[-2,16],[0,-3],[6,-2],[5,8],[-5,8],[6,-7],[-3,-7],[4,-13],[10,-5],
-    [-9,-13],[-4,-6],[1,-6],[10,-13],[13,0],[-12,3],[9,8],[-1,-5],[10,-9],[11,7]
+    [12,16],[7,15],[5,15],[12,17],[9,12],[-8,8],[10,10],[-1,12],[-9,5],[-11,1],
+    [-2,6],[-10,-7],[8,3],[4,1],[7,-1],[10,5],[10,-5],[10,-9],[7,-7],[3,-4],
+    [13,8],[8,14],[-5,-2],[-2,0],[1,7],[-1,9],[4,-6],[1,-7],[-8,-13],[-4,-10],
+    [-10,-12],[0,-8],[3,-9],[-4,-14],[13,10],[10,-3],[-1,-1],[5,-8],[-6,-9],[-7,3]
   ]
   const pins=useMemo(()=>locations.map((l,i)=>({...l,x:facilitySlots[i%facilitySlots.length][0],z:facilitySlots[i%facilitySlots.length][1]})),[locations])
+  const yardColor="#b7ad9b"
   return <>
-    <color attach="background" args={['#c8d5d0']}/>
-    <fog attach="fog" args={['#c8d5d0',44,88]}/>
-    <ambientLight intensity={1.18}/>
-    <directionalLight position={[12,24,10]} intensity={2.05} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
-    {/* Site parcel, compacted yard and distinct working surfaces */}
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.28,0]} receiveShadow><planeGeometry args={[36,46]}/><meshStandardMaterial color="#71806b"/></mesh>
-    <mesh position={[0,-.16,0]} receiveShadow><boxGeometry args={[29,.22,39]}/><meshStandardMaterial color="#b6ad9c" roughness={1}/></mesh>
-    <mesh position={[0,-.035,-12.8]} receiveShadow><boxGeometry args={[26,.08,11.8]}/><meshStandardMaterial color="#8a8c86" roughness={.96}/></mesh>
-    <mesh position={[0,-.025,3.3]} receiveShadow><boxGeometry args={[25,.07,17.2]}/><meshStandardMaterial color="#999990" roughness={1}/></mesh>
-    <mesh position={[-8.7,-.018,-4.8]}><boxGeometry args={[10,.055,8.6]}/><meshStandardMaterial color="#827f75" roughness={1}/></mesh>
-    <mesh position={[8.5,-.018,-5.2]}><boxGeometry args={[9.5,.055,8.2]}/><meshStandardMaterial color="#858780" roughness={1}/></mesh>
-    <mesh position={[0,-.005,17.1]}><boxGeometry args={[25,.045,3.4]}/><meshStandardMaterial color="#777a78" roughness={1}/></mesh>
-    {/* Internal roads: south entrance spine, west/east circulation and cross-yard aisle */}
-    <mesh position={[0,.006,7.3]}><boxGeometry args={[3.4,.045,22.8]}/><meshStandardMaterial color="#666d6c" roughness={.94}/></mesh>
-    <mesh position={[-11.3,.006,-1]}><boxGeometry args={[2.2,.045,30]}/><meshStandardMaterial color="#707674" roughness={.94}/></mesh>
-    <mesh position={[11.3,.006,-1]}><boxGeometry args={[2.2,.045,30]}/><meshStandardMaterial color="#707674" roughness={.94}/></mesh>
-    <mesh position={[0,.008,2.2]}><boxGeometry args={[24,.05,2.6]}/><meshStandardMaterial color="#686f6d" roughness={.94}/></mesh>
-    {/* Rear production line: separate halls for paving/drycast, RCP, U-Ditch and piles */}
-    <Building x={-8.7} z={-13.2} w={5.1} d={9.6} h={2.05} roof="#707b80"/>
-    <Building x={-2.7} z={-13.2} w={5.0} d={10.2} h={2.25} roof="#626f76"/>
-    <Building x={3.1} z={-13.2} w={5.1} d={10.2} h={2.25} roof="#626f76"/>
-    <Building x={9.0} z={-13.2} w={4.8} d={9.8} h={2.0} roof="#707b80"/>
-    {/* West process zone: AMP, aggregate handling, washing and crusher equipment */}
-    <Building x={-11.0} z={-4.0} w={3.0} d={4.6} h={1.35} roof="#7b8586"/>
-    <Building x={-11.0} z={-9.3} w={3.1} d={3.7} h={1.25} roof="#737f83"/>
-    <StorageSilo x={-12.1} z={-13.1}/>
-    <StorageSilo x={-10.2} z={-13.1}/>
-    <Conveyor x={-8.2} z={-8.1} rotation={-.28}/>
-    <AggregateBay x={-11.1} z={-1.1} color="#b3a28a"/>
-    <AggregateBay x={-8.6} z={-1.1} color="#8b8171"/>
-    <AggregateBay x={-11.1} z={2.0} color="#77756c"/>
-    <AggregateBay x={-8.6} z={2.0} color="#9c907d"/>
-    {/* Batching plants are grouped beside production, not scattered across the yard */}
-    <BatchPlant x={-5.4} z={-6.0}/>
-    <BatchPlant x={-1.8} z={-6.2}/>
-    <BatchPlant x={2.0} z={-6.1}/>
-    <BatchPlant x={5.8} z={-6.0}/>
-    <BatchPlant x={8.7} z={-5.8}/>
-    {/* Open central yard: separated precast stock bays with clear forklift/truck aisles */}
-    <YardStack x={-7.6} z={7.0} count={4}/>
-    <YardStack x={-4.7} z={8.0} count={3}/>
-    <YardStack x={4.7} z={7.0} count={4}/>
-    <YardStack x={8.0} z={8.0} count={3}/>
-    <PipeStorage x={-1.5} z={10.0}/>
-    <YardTruck x={5.6} z={11.5}/>
-    <YardTruck x={-5.5} z={4.2}/>
-    <Weighbridge x={2.0} z={14.4}/>
-    {/* South support zone: maintenance, spare parts, office/lab and vehicle parking */}
-    <Building x={-10.0} z={13.0} w={4.4} d={4.6} h={1.5} roof="#737d82"/>
-    <Building x={-4.6} z={13.4} w={3.6} d={4.0} h={1.35} roof="#8a9290"/>
-    <Building x={7.6} z={13.4} w={4.6} d={4.6} h={1.55} roof="#737d82"/>
-    <Building x={11.5} z={7.5} w={2.2} d={4.2} h={1.2} roof="#8a9290"/>
-    <Gatehouse x={-2.9} z={17.3}/>
-    <Gatehouse x={12.2} z={1.4}/>
-    {/* Marked parking courts and turning apron */}
-    {[-9,-7,-5,-3].map((x,i)=><mesh key={'parkS'+i} position={[x,.035,16.2]}><boxGeometry args={[.055,.018,2.8]}/><meshStandardMaterial color="#e9dfbf"/></mesh>)}
-    {[5,7,9,11].map((x,i)=><mesh key={'parkE'+i} position={[x,.035,16.1]}><boxGeometry args={[.055,.018,2.8]}/><meshStandardMaterial color="#e9dfbf"/></mesh>)}
-    {Array.from({length:10},(_,i)=><mesh key={'spine'+i} position={[0,.04,16-i*1.75]}><boxGeometry args={[.12,.02,.75]}/><meshStandardMaterial color="#e6d18a"/></mesh>)}
-    {Array.from({length:7},(_,i)=><mesh key={'cross'+i} position={[-1.2+i*.4,.045,2.2]}><boxGeometry args={[.18,.02,1.25]}/><meshStandardMaterial color="#e9e6dc"/></mesh>)}
-    {/* Perimeter, drainage channel and green eastern buffer */}
+    <color attach="background" args={['#c9d4d1']}/>
+    <fog attach="fog" args={['#c9d4d1',48,92]}/>
+    <ambientLight intensity={1.12}/>
+    <directionalLight position={[14,25,14]} intensity={2.15} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
+    {/* A single continuous industrial parcel with clear work zones */}
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.32,0]} receiveShadow><planeGeometry args={[42,50]}/><meshStandardMaterial color="#687d62" roughness={1}/></mesh>
+    <mesh position={[0,-.16,0]} receiveShadow><boxGeometry args={[31,.26,39]}/><meshStandardMaterial color="#9d9789" roughness={1}/></mesh>
+    {/* Rear and left production sheds: four parallel bays, one coherent row */}
+    <Building x={-10.2} z={-12.2} w={5.2} d={9.2} h={2.25} roof="#69767c"/>
+    <Building x={-4.3} z={-12.2} w={5.1} d={9.2} h={2.35} roof="#5e6c73"/>
+    <Building x={1.5} z={-12.2} w={5.1} d={9.2} h={2.35} roof="#5e6c73"/>
+    <Building x={7.3} z={-12.2} w={5.0} d={9.2} h={2.15} roof="#69767c"/>
+    {/* Silos and upper-left raw material / batching line */}
+    <StorageSilo x={-12.5} z={-15.3}/>
+    <StorageSilo x={-10.4} z={-15.3}/>
+    <StorageSilo x={-8.3} z={-15.3}/>
+    <BatchPlant x={-7.2} z={-5.5}/>
+    <BatchPlant x={-3.7} z={-5.5}/>
+    <Conveyor x={-9.4} z={-7.4} rotation={-.32}/>
+    {/* Finished precast stock: orderly rows and broad forklift aisles */}
+    <mesh position={[-2.0,-.01,2.6]}><boxGeometry args={[14,.06,13]}/><meshStandardMaterial color="#aaa394" roughness={1}/></mesh>
+    {[-7.2,-4.6,-2.0,.6,3.2].map((x,i)=><group key={'stockrow'+i} position={[x,0,1.0]}>
+      {Array.from({length:3},(_,j)=><YardStack key={j} x={0} z={j*2.45} count={j===1?3:4}/>)}
+    </group>)}
+    <PipeStorage x={-1.8} z={8.1}/>
+    <PipeStorage x={2.2} z={8.1}/>
+    {/* Right-hand aggregate / crusher / hotmix processing zone */}
+    <Building x={10.5} z={-8.4} w={4.0} d={5.6} h={1.65} roof="#56666b"/>
+    <StorageSilo x={8.6} z={-13.0}/>
+    <StorageSilo x={11.0} z={-13.0}/>
+    <Conveyor x={8.2} z={-5.0} rotation={.36}/>
+    <AggregateBay x={9.3} z={-1.6} color="#827b70"/>
+    <AggregateBay x={12.0} z={-1.6} color="#6f6d66"/>
+    <AggregateBay x={9.3} z={1.2} color="#a49a88"/>
+    <AggregateBay x={12.0} z={1.2} color="#77766f"/>
+    <BatchPlant x={5.8} z={-5.8}/>
+    <BatchPlant x={5.8} z={-2.0}/>
+    {/* Large open rock and aggregate stockpiles on the far east */}
+    {[[9.2,-5.0],[12.0,-5.4],[10.6,-8.2],[12.7,-8.4]].map(([x,z],i)=><group key={'rockpile'+i} position={[x,0,z]}>
+      <mesh position={[0,.55,0]} scale={[1.5,.85,1.25]}><dodecahedronGeometry args={[1,1]}/><meshStandardMaterial color={i%2?'#77736c':'#8b877e'} roughness={1}/></mesh>
+    </group>)}
+    {/* South edge: low support buildings follow one consistent frontage */}
+    <Building x={-8.8} z={11.7} w={4.1} d={3.5} h={1.35} roof="#747f83"/>
+    <Building x={-4.0} z={11.7} w={3.7} d={3.5} h={1.3} roof="#858e8d"/>
+    <Building x={.3} z={11.7} w={3.8} d={3.5} h={1.3} roof="#747f83"/>
+    <Building x={4.6} z={11.7} w={3.8} d={3.5} h={1.35} roof="#858e8d"/>
+    <Gatehouse x={11.0} z={15.0}/>
+    {/* Weighbridge and truck circulation near the entrance, not in production aisles */}
+    <Weighbridge x={8.0} z={7.0}/>
+    <YardTruck x={8.0} z={4.0}/>
+    <YardTruck x={11.0} z={8.0}/>
+    {/* Clearly marked parking court immediately inside the main gate */}
+    <mesh position={[9.0,-.005,12.2]}><boxGeometry args={[7.0,.06,5.0]}/><meshStandardMaterial color="#777b78" roughness={1}/></mesh>
+    {Array.from({length:6},(_,i)=><mesh key={'parkingline'+i} position={[6.1+i*1.15,.045,12.2]}><boxGeometry args={[.045,.02,4.5]}/><meshStandardMaterial color="#f0e7c9"/></mesh>)}
+    {/* Wide main circulation road links gate, parking, stock and process zones */}
+    <mesh position={[7.0,.012,5.2]}><boxGeometry args={[3.0,.05,13.0]}/><meshStandardMaterial color="#626b68" roughness={.95}/></mesh>
+    <mesh position={[1.0,.012,9.5]}><boxGeometry args={[13.0,.05,2.4]}/><meshStandardMaterial color="#626b68" roughness={.95}/></mesh>
+    <mesh position={[-7.5,.012,0.0]}><boxGeometry args={[2.0,.05,19.0]}/><meshStandardMaterial color="#6c7470" roughness={.95}/></mesh>
+    {/* Boundary walls/fence and drainage margins */}
     <PerimeterFence/>
-    <DrainChannel x={13.15} z={0} length={34}/>
-    <DrainChannel x={-13.3} z={0} length={34}/>
-    {[-15,-10,-5,0,5,10,15].map((z,i)=><Tree key={i} x={13.8+(i%2)*.25} z={z}/>)}
-    <SafetyMarkings/>
+    <DrainChannel x={14.0} z={-1.0} length={31}/>
+    <DrainChannel x={-14.0} z={-1.0} length={31}/>
+    {[-15,-10,-5,0,5,10,15].map((z,i)=><Tree key={i} x={15.0} z={z}/>)}
+    {[-15,-10,-5,0,5,10,15].map((z,i)=><Tree key={'west'+i} x={-15.0} z={z}/>)}
+    {/* Perimeter and lane markings */}
+    {Array.from({length:9},(_,i)=><mesh key={'lane'+i} position={[7.0,.055,1.2+i*.7]}><boxGeometry args={[.12,.02,.38]}/><meshStandardMaterial color="#f1d16c"/></mesh>)}
+    {Array.from({length:7},(_,i)=><mesh key={'cross'+i} position={[-1.4+i*.45,.055,9.5]}><boxGeometry args={[.18,.02,1.0]}/><meshStandardMaterial color="#e9e4d5"/></mesh>)}
     {showPins&&pins.map(p=><group key={p.location_no} position={[p.x,.12,p.z]}>
       <mesh><cylinderGeometry args={[.19,.19,.08,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
       <Html position={[0,1.05,0]} center distanceFactor={23} style={{pointerEvents:'auto'}}>
@@ -299,7 +302,7 @@ function Factory({locations,selected,onSelect,characterMode,showPins}:{locations
       </Html>
     </group>)}
     {characterMode&&<WalkableMascot/>}
-    <OrbitControls makeDefault minDistance={10} maxDistance={48} maxPolarAngle={Math.PI/2.04} target={[0,0,0]}/>
+    <OrbitControls makeDefault minDistance={11} maxDistance={50} maxPolarAngle={Math.PI/2.04} target={[0,0,0]}/>
   </>
 }
 
