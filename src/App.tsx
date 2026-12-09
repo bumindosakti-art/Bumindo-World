@@ -36,8 +36,9 @@ const fallbackProducts: Product[] = [
 function Building({x,z,w,d,h=1.6,roof='#69747a',wall='#c9c7c1'}:{x:number;z:number;w:number;d:number;h?:number;roof?:string;wall?:string}){
   return <group position={[x,0,z]}>
     <mesh position={[0,h/2,0]} castShadow receiveShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={wall} roughness={.9}/></mesh>
-    <mesh position={[0,h+.07,0]} castShadow><boxGeometry args={[w+.18,.16,d+.18]}/><meshStandardMaterial color={roof} roughness={.82}/></mesh>
-    {Array.from({length:Math.max(2,Math.floor(w/1.6))},(_,i)=><mesh key={i} position={[-w/2+.55+i*(w/Math.max(2,Math.floor(w/1.6)-1)),h*.48,d/2+.012]}><boxGeometry args={[.42,.62,.025]}/><meshStandardMaterial color="#59636a"/></mesh>)}
+    <mesh position={[0,h+.07,0]} castShadow><boxGeometry args={[w+.18,.16,d+.18]}/><meshStandardMaterial color={roof} roughness={.82} metalness={.22}/></mesh>
+    {Array.from({length:Math.max(3,Math.floor(w*2.2))},(_,i)=><mesh key={'rib'+i} position={[-w/2+.12+i*(w/Math.max(3,Math.floor(w*2.2)-1)),h+.16,0]}><boxGeometry args={[.035,.035,d+.12]}/><meshStandardMaterial color="#aab1b3" metalness={.42} roughness={.55}/></mesh>)}
+    {Array.from({length:Math.max(2,Math.floor(w/1.6))},(_,i)=><mesh key={'door'+i} position={[-w/2+.55+i*(w/Math.max(2,Math.floor(w/1.6)-1)),h*.48,d/2+.012]}><boxGeometry args={[.42,.62,.025]}/><meshStandardMaterial color="#59636a"/></mesh>)}
     <mesh position={[0,.06,d/2+.03]}><boxGeometry args={[Math.min(2.2,w*.35),.12,.08]}/><meshStandardMaterial color="#e84c91"/></mesh>
   </group>
 }
@@ -46,6 +47,21 @@ function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
 }
 function Tree({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}><mesh position={[0,.7,0]}><cylinderGeometry args={[.12,.18,1.4,7]}/><meshStandardMaterial color="#6b5744"/></mesh><mesh position={[0,1.65,0]}><sphereGeometry args={[.85,8,7]}/><meshStandardMaterial color="#587a55" roughness={1}/></mesh></group>
+}
+function PipeStorage({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>{[0,1,2].map((i)=><group key={i} position={[i*.9,0,0]} rotation={[Math.PI/2,0,0]}>
+    <mesh castShadow><cylinderGeometry args={[.48,.48,1.25,16]}/><meshStandardMaterial color="#aaa9a3" roughness={.95}/></mesh>
+    <mesh position={[0,-.64,0]}><cylinderGeometry args={[.34,.34,.035,16]}/><meshStandardMaterial color="#777d7d"/></mesh>
+    <mesh position={[0,.64,0]}><cylinderGeometry args={[.34,.34,.035,16]}/><meshStandardMaterial color="#777d7d"/></mesh>
+  </group>)}</group>
+}
+function YardTruck({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.55,0]} castShadow><boxGeometry args={[2.25,.72,.92]}/><meshStandardMaterial color="#d88938" roughness={.8}/></mesh>
+    <mesh position={[-.68,1.05,0]}><boxGeometry args={[.82,.65,.86]}/><meshStandardMaterial color="#d9e0df" roughness={.4}/></mesh>
+    <mesh position={[-.68,1.08,.445]}><boxGeometry args={[.5,.36,.025]}/><meshStandardMaterial color="#536a75" metalness={.2}/></mesh>
+    {[-.72,.72].flatMap((x0)=>([-.43,.43].map((z0,i)=><mesh key={x0+'-'+i} position={[x0,.25,z0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.23,.23,.16,12]}/><meshStandardMaterial color="#252525"/></mesh>)))}
+  </group>
 }
 function WalkableMascot(){
   const ref=useRef<THREE.Group>(null)
@@ -99,6 +115,9 @@ function Factory({locations,selected,onSelect,characterMode}:{locations:Location
     <YardStack x={-.9} z={7.1} count={3}/>
     <YardStack x={3.2} z={6.6} count={4}/>
     <YardStack x={7.2} z={7.2} count={3}/>
+    <PipeStorage x={-1.5} z={12.3}/>
+    <YardTruck x={5.8} z={11.2}/>
+    <YardTruck x={-8.5} z={1.2}/>
     <mesh position={[-7,.12,10]}><cylinderGeometry args={[1.2,1.35,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     <mesh position={[-2,.12,11]}><cylinderGeometry args={[1.05,1.2,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     {/* south / lower buildings visible at the bottom of the satellite image */}
