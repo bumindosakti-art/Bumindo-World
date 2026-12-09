@@ -155,55 +155,32 @@ function Factory({locations,selected,onSelect,characterMode}:{locations:Location
   </>
 }
 
+
 export default function App(){
   const [locations,setLocations]=useState<Location[]>(fallbackLocations)
-  const [products,setProducts]=useState<Product[]>(fallbackProducts)
   const [selected,setSelected]=useState<number|null>(null)
   const [mode,setMode]=useState<'camera'|'character'>('camera')
+  const [directoryOpen,setDirectoryOpen]=useState(false)
   const [query,setQuery]=useState('')
-  const [menu,setMenu]=useState(false)
-  const [quote,setQuote]=useState(false)
-  const [sent,setSent]=useState(false)
-  const [loading,setLoading]=useState(true)
-  const active=locations.find(x=>x.location_no===selected)
   useEffect(()=>{let alive=true;(async()=>{
-    if(supabase){const [l,p]=await Promise.all([supabase.from('factory_locations').select('*').eq('is_active',true).order('location_no'),supabase.from('products').select('*').eq('is_active',true).order('sort_order')]);if(alive&&l.data?.length)setLocations(l.data);if(alive&&p.data?.length)setProducts(p.data)}
-    if(alive)setLoading(false)
+    if(supabase){const {data}=await supabase.from('factory_locations').select('*').eq('is_active',true).order('location_no');if(alive&&data?.length)setLocations(data)}
   })();return()=>{alive=false}},[])
+  const active=locations.find(x=>x.location_no===selected)
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
-  const sendQuote=async(e:FormEvent<HTMLFormElement>)=>{
-    e.preventDefault();const fd=new FormData(e.currentTarget);const payload={customer_name:String(fd.get('name')),company_name:String(fd.get('company')||''),whatsapp:String(fd.get('whatsapp')),product_name:String(fd.get('product')||''),message:String(fd.get('message')||'')}
-    if(supabase){const {error}=await supabase.from('quote_requests').insert(payload);if(error){alert('Permintaan belum terkirim. Silakan hubungi WhatsApp sales.');return}setSent(true);return}
-    const message = [
-      'Halo PT Bumindo Sakti, saya ingin meminta penawaran.',
-      'Nama: '+payload.customer_name,
-      'Perusahaan: '+(payload.company_name||'-'),
-      'WhatsApp: '+payload.whatsapp,
-      'Produk/Jasa: '+(payload.product_name||'-'),
-      'Detail: '+(payload.message||'-')
-    ].join('\n')
-    window.open('https://wa.me/6285100248000?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
-    setQuote(false)
-  }
-  return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark">BIS</span><span>BUMINDO<span className="brand-light">WORLD</span><small>VIRTUAL FACTORY EXPERIENCE</small></span></a><nav><a href="#explore">Explore</a><a href="#products">Products</a><a href="#about">About</a></nav><button className="quote-top" onClick={()=>setQuote(true)}>GET A QUOTE <ArrowUpRight size={16}/></button><button className="mobile-menu" onClick={()=>setMenu(!menu)}><Menu/></button></header>
-    {menu&&<div className="mobile-nav"><a href="#explore" onClick={()=>setMenu(false)}>Explore</a><a href="#products" onClick={()=>setMenu(false)}>Products</a><a href="#about" onClick={()=>setMenu(false)}>About</a></div>}
-    <section className="hero">
-      <div className="hero-copy"><div className="eyebrow"><span/> YOUR CONSTRUCTION PARTNER</div><h1>BUILD<br/><em>BEYOND</em><br/>LIMITS.</h1><p>Explore the world of PT Bumindo Sakti. Discover our factory, production facilities, and construction solutions in one interactive experience.</p><div className="hero-actions"><a href="#explore" className="primary-btn">EXPLORE BUMINDO <ArrowUpRight size={17}/></a><span className="hero-note">Driyorejo, Gresik · East Java</span></div></div>
-      <div className="hero-stamp"><span>BUILT TO<br/>MOVE THE<br/>FUTURE</span><b>2012</b></div>
-      <div className="hero-bottom"><span>CONCRETE / INFRASTRUCTURE / SOLUTIONS</span><span>01 — 04</span></div>
-    </section>
-    <section className="world-section" id="explore">
-      <div className="section-head"><div><div className="eyebrow dark"><span/> INTERACTIVE FACTORY MAP</div><h2>EXPLORE OUR<br/><em>WORLD.</em></h2></div><p>Pick a location, explore the facility, and get to know how Bumindo builds infrastructure.</p></div>
-      <div className="world-layout">
-        <div className="scene-wrap"><div className="scene-label"><span className="live-dot"/> LIVE FACTORY MAP <span>ISOMETRIC 3D PREVIEW</span></div><KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}> <Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'}/></Canvas></KeyboardControls><div className="scene-controls"><button onClick={()=>setMode('camera')} className={mode==='camera'?'control-active':''}><Move3D size={16}/> FREE CAMERA</button><button onClick={()=>setMode('character')} className={mode==='character'?'control-active':''}><Footprints size={16}/> CHARACTER</button><span>{mode==='character'?'W A S D / ARROW KEYS TO WALK · DRAG TO ROTATE':'DRAG TO ROTATE · SCROLL TO ZOOM'}</span></div></div>
-        <aside className="location-panel"><div className="panel-top"><div><span className="eyebrow dark">FACILITY DIRECTORY</span><h3>Find a place.</h3></div><span className="count">{locations.length.toString().padStart(2,'0')} LOCATIONS</span></div><label className="searchbox"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search facility or number"/></label><div className="location-list">{filtered.map(l=><button key={l.location_no} className={selected===l.location_no?'location-row selected':'location-row'} onClick={()=>setSelected(l.location_no)}><span>{String(l.location_no).padStart(2,'0')}</span><b>{l.name}</b><ArrowUpRight size={14}/></button>)}</div>{active&&<div className="selected-info"><span>SELECTED FACILITY</span><b>{String(active.location_no).padStart(2,'0')} / {active.name}</b><p>Explore this point on the factory map. Detailed facility photos and production information can be added as assets become available.</p></div>}</aside>
+  return <main className="world-only">
+    <KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}>
+      <Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'}/></Canvas>
+    </KeyboardControls>
+    <div className="world-hud">
+      <div className="world-brand"><span>BIS</span> BUMINDO WORLD <small>VIRTUAL FACTORY</small></div>
+      <div className="world-actions">
+        <button onClick={()=>setMode('camera')} className={mode==='camera'?'active':''}><Move3D size={15}/> KAMERA</button>
+        <button onClick={()=>setMode('character')} className={mode==='character'?'active':''}><Footprints size={15}/> JALAN</button>
+        <button onClick={()=>setDirectoryOpen(!directoryOpen)} className={directoryOpen?'active':''}><MapPin size={15}/> LOKASI</button>
       </div>
-      <p className="map-disclaimer">3D layout reconstructed from the user's satellite reference. Building footprints and circulation are approximations; numbered facility pins remain provisional until each area is confirmed on site.</p>
-    </section>
-    <section className="products-section" id="products"><div className="section-head"><div><div className="eyebrow"><span/> WHAT WE BUILD</div><h2>OUR CORE<br/><em>SOLUTIONS.</em></h2></div><p>From precast concrete to infrastructure support, explore the solutions in Bumindo's portfolio.</p></div><div className="product-grid">{products.map((p,i)=><article className="product-card" key={p.slug}><div className="product-number">0{i+1}</div><div className={'product-art art-'+(i%4)} style={{backgroundImage:`linear-gradient(180deg,rgba(18,20,20,.02) 20%,rgba(18,20,20,.78) 100%),url("${productPhotos[p.slug] || productPhotos['default']}")`}}><span>{p.category}</span></div><div className="product-card-bottom"><div><h3>{p.name}</h3><p>{p.short_description}</p></div><button aria-label={'Request '+p.name} onClick={()=>setQuote(true)}><ArrowUpRight/></button></div></article>)}</div></section>
-    <section className="about-section" id="about"><div><div className="eyebrow"><span/> ABOUT BUMINDO</div><h2>BUILT ON<br/><em>TRUST.</em></h2></div><div className="about-copy"><p className="about-lead">PT Bumindo Sakti is a construction company established in December 2012 and based in Driyorejo, Gresik, East Java.</p><p>Starting as a precast concrete producer of piles and U-Ditch, Bumindo has expanded into stone crushing, heavy equipment rental, hotmix asphalt, ready-mix concrete, and paving block.</p><div className="stats"><div><b>2012</b><span>ESTABLISHED</span></div><div><b>40</b><span>FACTORY POINTS</span></div><div><b>14</b><span>PRODUCT & SERVICE LINES</span></div></div></div></section>
-    <footer><div className="footer-brand">BIS<span> / BUMINDO WORLD</span></div><p>BUILDING THE NEXT CHAPTER OF INFRASTRUCTURE.<br/>Driyorejo, Gresik · bumindosakti@gmail.com · 085-100-24-8000</p><div className="footer-actions"><button onClick={()=>setQuote(true)}>LET'S BUILD SOMETHING <ArrowUpRight size={16}/></button><a href="https://wa.me/6285100248000" target="_blank" rel="noreferrer">WHATSAPP SALES <ArrowUpRight size={14}/></a></div><small>© {new Date().getFullYear()} PT Bumindo Sakti. Virtual experience concept.</small></footer>
-    {quote&&<div className="modal-backdrop" onClick={()=>setQuote(false)}><div className="quote-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setQuote(false)}><X/></button>{sent?<><div className="eyebrow dark">REQUEST RECEIVED</div><h2>THANK YOU.</h2><p>Your request has been recorded. Our team can follow up using the contact details provided.</p><button className="primary-btn" onClick={()=>{setQuote(false);setSent(false)}}>CLOSE</button></>:<><div className="eyebrow dark">LET'S WORK TOGETHER</div><h2>GET A QUOTE.</h2><p>Tell us what your project needs.</p><form onSubmit={sendQuote}><input name="name" placeholder="Your name" required/><input name="company" placeholder="Company (optional)"/><input name="whatsapp" placeholder="WhatsApp number" required/><select name="product"><option value="">Select product / service</option>{products.map(p=><option key={p.slug}>{p.name}</option>)}</select><textarea name="message" placeholder="Project details (optional)"/><button className="primary-btn" type="submit">SEND REQUEST <ArrowUpRight size={16}/></button></form></>}</div></div>}
+      <div className="world-hint">{mode==='character'?'W A S D / PANAH UNTUK BERJALAN':'GESER UNTUK MEMUTAR · SCROLL UNTUK ZOOM'}</div>
+    </div>
+    {active&&<div className="world-selected"><button onClick={()=>setSelected(null)} aria-label="Tutup">×</button><small>LOKASI DIPILIH · {String(active.location_no).padStart(2,'0')}</small><b>{active.name}</b></div>}
+    {directoryOpen&&<aside className="world-directory"><div className="directory-heading"><b>AREA PABRIK</b><button onClick={()=>setDirectoryOpen(false)}>×</button></div><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari area..."/></label><div className="directory-items">{filtered.map(l=><button key={l.location_no} className={selected===l.location_no?'chosen':''} onClick={()=>setSelected(l.location_no)}><span>{String(l.location_no).padStart(2,'0')}</span>{l.name}<ArrowUpRight size={13}/></button>)}</div></aside>}
   </main>
 }
