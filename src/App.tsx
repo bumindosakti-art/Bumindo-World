@@ -65,6 +65,14 @@ function Building({x,z,w,d,h=1.6,roof='#69747a',wall='#c9c7c1'}:{x:number;z:numb
     <mesh position={[0,h+.32,-d/4]} rotation={[roofAngle,0,0]} castShadow><boxGeometry args={[w+.38,roofLength,.14]}/><meshStandardMaterial color={roof} roughness={.72} metalness={.28}/></mesh>
     <mesh position={[0,h+.32,d/4]} rotation={[-roofAngle,0,0]} castShadow><boxGeometry args={[w+.38,roofLength,.14]}/><meshStandardMaterial color={roof} roughness={.72} metalness={.28}/></mesh>
     <mesh position={[0,h+.69,0]}><boxGeometry args={[w+.46,.13,.2]}/><meshStandardMaterial color="#515d62" metalness={.32} roughness={.65}/></mesh>
+    {Array.from({length:Math.max(7,Math.floor(w*2.4))},(_,i)=><group key={'roofrib'+i} position={[-w/2-.12+i*(w+.24)/(Math.max(7,Math.floor(w*2.4))-1),h+.32,0]}>
+      <mesh position={[0,.18,-d/4]} rotation={[roofAngle,0,0]}><boxGeometry args={[.035,roofLength,.035]}/><meshStandardMaterial color="#aeb7b8" metalness={.48} roughness={.48}/></mesh>
+      <mesh position={[0,.18,d/4]} rotation={[-roofAngle,0,0]}><boxGeometry args={[.035,roofLength,.035]}/><meshStandardMaterial color="#aeb7b8" metalness={.48} roughness={.48}/></mesh>
+    </group>)}
+    {[-w*.28,0,w*.28].map((vx,i)=><group key={'vent'+i} position={[vx,h+.83,0]}>
+      <mesh position={[0,.12,0]}><boxGeometry args={[.48,.22,.62]}/><meshStandardMaterial color="#657276" metalness={.35}/></mesh>
+      <mesh position={[0,.25,0]}><boxGeometry args={[.68,.06,.78]}/><meshStandardMaterial color="#4c595e" metalness={.3}/></mesh>
+    </group>)}
     {Array.from({length:bays+1},(_,i)=><group key={'frame'+i} position={[-w/2+i*w/bays,0,0]}>
       <mesh position={[0,h*.51,-d/2+.06]}><boxGeometry args={[.09,h,.09]}/><meshStandardMaterial color="#59666b" metalness={.35}/></mesh>
       <mesh position={[0,h*.51,d/2-.06]}><boxGeometry args={[.09,h,.09]}/><meshStandardMaterial color="#59666b" metalness={.35}/></mesh>
@@ -83,7 +91,13 @@ function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
   return <group position={[x,0,z]}>{Array.from({length:count},(_,i)=><mesh key={i} position={[0,.18+i*.34,0]} castShadow><boxGeometry args={[1.25,.28,.72]}/><meshStandardMaterial color={i%2?'#aaa9a3':'#c3c0b8'} roughness={1}/></mesh>)}</group>
 }
 function Tree({x,z}:{x:number;z:number}){
-  return <group position={[x,0,z]}><mesh position={[0,.7,0]}><cylinderGeometry args={[.12,.18,1.4,7]}/><meshStandardMaterial color="#6b5744"/></mesh><mesh position={[0,1.65,0]}><sphereGeometry args={[.85,8,7]}/><meshStandardMaterial color="#587a55" roughness={1}/></mesh></group>
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.78,0]} castShadow><cylinderGeometry args={[.13,.22,1.56,9]}/><meshStandardMaterial color="#66513e" roughness={1}/></mesh>
+    <mesh position={[0,1.58,0]} castShadow><sphereGeometry args={[.72,12,10]}/><meshStandardMaterial color="#557451" roughness={1}/></mesh>
+    <mesh position={[-.38,1.82,.08]} castShadow><sphereGeometry args={[.48,10,9]}/><meshStandardMaterial color="#64845a" roughness={1}/></mesh>
+    <mesh position={[.36,1.94,-.12]} castShadow><sphereGeometry args={[.52,10,9]}/><meshStandardMaterial color="#496b49" roughness={1}/></mesh>
+    <mesh position={[.02,2.22,.06]} castShadow><sphereGeometry args={[.37,10,8]}/><meshStandardMaterial color="#718e60" roughness={1}/></mesh>
+  </group>
 }
 function PipeStorage({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>{[0,1,2].map((i)=><group key={i} position={[i*.9,0,0]} rotation={[Math.PI/2,0,0]}>
