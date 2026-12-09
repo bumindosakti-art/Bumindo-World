@@ -81,6 +81,42 @@ function YardTruck({x,z}:{x:number;z:number}){
     {[-.72,.72].flatMap((x0)=>([-.43,.43].map((z0,i)=><mesh key={x0+'-'+i} position={[x0,.25,z0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.23,.23,.16,12]}/><meshStandardMaterial color="#252525"/></mesh>)))}
   </group>
 }
+function SafetyMarkings(){
+  return <group>
+    {[-10,-6,-2,2,6,10].map((x,i)=><mesh key={'bay'+i} position={[x,.006,12.8]}><boxGeometry args={[.055,.012,4.1]}/><meshStandardMaterial color="#f2cf61"/></mesh>)}
+    {Array.from({length:9},(_,i)=><mesh key={'lane'+i} position={[0,.008,-1.4+i*.8]}><boxGeometry args={[.12,.014,.42]}/><meshStandardMaterial color="#f1d16c"/></mesh>)}
+    {Array.from({length:7},(_,i)=><mesh key={'cross'+i} position={[-10.7,.012,4.4+i*.36]}><boxGeometry args={[1.15,.018,.16]}/><meshStandardMaterial color="#e8e5d9"/></mesh>)}
+    <mesh position={[0,.012,18.7]}><boxGeometry args={[25,.018,.16]}/><meshStandardMaterial color="#e7e2d4"/></mesh>
+  </group>
+}
+function StorageSilo({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,1.35,0]} castShadow><cylinderGeometry args={[.72,.72,2.5,20]}/><meshStandardMaterial color="#aeb8b8" metalness:.35 roughness:.55/></mesh>
+    <mesh position={[0,2.7,0]}><coneGeometry args={[.78,.55,20]}/><meshStandardMaterial color="#69777a" metalness:.25 roughness:.6/></mesh>
+    <mesh position={[0,.12,0]}><cylinderGeometry args={[.78,.78,.22,20]}/><meshStandardMaterial color="#687579"/></mesh>
+    <mesh position={[.74,1.3,0]}><boxGeometry args={[.08,2.15,.08]}/><meshStandardMaterial color="#59676b"/></mesh>
+  </group>
+}
+function Conveyor({x,z,rotation=0}:{x:number;z:number;rotation?:number}){
+  return <group position={[x,0,z]} rotation={[0,rotation,0]}>
+    <mesh position={[0,1.05,0]} rotation={[0,0,-.18]} castShadow><boxGeometry args={[5,.22,.72]}/><meshStandardMaterial color="#41494a" metalness:.25 roughness:.75/></mesh>
+    {[-2,0,2].map((p)=><group key={p} position={[p,.5,0]}><mesh position={[0,.18,0]}><boxGeometry args={[.12,.8,.12]}/><meshStandardMaterial color="#596568"/></mesh><mesh position={[0,.6,0]}><boxGeometry args={[.55,.08,.85]}/><meshStandardMaterial color="#747e7f"/></mesh></group>)}
+  </group>
+}
+function PerimeterFence(){
+  return <group>
+    {Array.from({length:16},(_,i)=><group key={'fenceN'+i} position={[-14+i*1.87,0,-19]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
+    {Array.from({length:16},(_,i)=><group key={'fenceS'+i} position={[-14+i*1.87,0,19]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
+    {[-17,-13,-9,-5,-1,3,7,11,15].map((z,i)=><group key={'fenceW'+i} position={[-14.5,0,z]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
+    {[-17,-13,-9,-5,-1,3,7,11,15].map((z,i)=><group key={'fenceE'+i} position={[14.5,0,z]}><mesh position={[0,.72,0]}><boxGeometry args={[.09,1.44,.09]}/><meshStandardMaterial color="#606a6a"/></mesh></group>)}
+    {[-.18,.5,1.18].map(y=><group key={y}>
+      <mesh position={[0,y,-19]}><boxGeometry args={[29,.045,.045]}/><meshStandardMaterial color="#899393" metalness:.4/></mesh>
+      <mesh position={[0,y,19]}><boxGeometry args={[29,.045,.045]}/><meshStandardMaterial color="#899393" metalness:.4/></mesh>
+      <mesh position={[-14.5,y,0]}><boxGeometry args={[.045,.045,38]}/><meshStandardMaterial color="#899393" metalness:.4/></mesh>
+      <mesh position={[14.5,y,0]}><boxGeometry args={[.045,.045,38]}/><meshStandardMaterial color="#899393" metalness:.4/></mesh>
+    </group>)}
+  </group>
+}
 function WalkableMascot(){
   const ref=useRef<THREE.Group>(null)
   const [,get]=useKeyboardControls<'forward'|'backward'|'left'|'right'>()
@@ -102,10 +138,10 @@ function WalkableMascot(){
     <mesh position={[.13,.12,.03]}><boxGeometry args={[.16,.24,.28]}/><meshStandardMaterial color="#252525"/></mesh>
   </group>
 }
-function Factory({locations,selected,onSelect,characterMode}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean}){
+function Factory({locations,selected,onSelect,characterMode,showPins}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean;showPins:boolean}){
   // The arrangement follows the portrait satellite image: long production roofs in the
   // upper half, a broad open work yard in the middle, and separate sheds along the south.
-  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:-10+(i%5)*5,z:-15+Math.floor(i/5)*4.1})),[locations])
+  const pinSlots:[number,number][]=[[-12,17],[-9,15],[-12,11],[-8,11],[-4,11],[-12,5],[-7,7],[-2,16],[-12,1],[-9,-3],[9,10],[8,4],[1,-17],[-3,-4],[-7,-16],[-11,-7],[-8,-10],[-4,-15],[0,-15],[4,-15],[12,-17],[11,14],[6,-2],[2,2],[5,9],[10,7],[7,-5],[3,-9],[8,-12],[11,-8],[-1,14],[-5,16],[4,-10],[-2,-12],[13,4],[13,8],[-10,17],[0,-17],[5,-17],[10,-12]]\n  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:pinSlots[i%pinSlots.length][0],z:pinSlots[i%pinSlots.length][1]})),[locations])
   return <>
     <color attach="background" args={['#c8d5d0']}/>
     <fog attach="fog" args={['#c8d5d0',42,82]}/>
@@ -134,7 +170,7 @@ function Factory({locations,selected,onSelect,characterMode}:{locations:Location
     <YardStack x={7.2} z={7.2} count={3}/>
     <PipeStorage x={-1.5} z={12.3}/>
     <YardTruck x={5.8} z={11.2}/>
-    <YardTruck x={-8.5} z={1.2}/>
+    <YardTruck x={-8.5} z={1.2}/>\n    <SafetyMarkings/>\n    <StorageSilo x={-11.3} z={-12.8}/>\n    <StorageSilo x={-9.3} z={-12.8}/>\n    <Conveyor x={-5.1} z={-8.1} rotation={-.22}/>\n    <PerimeterFence/>
     <mesh position={[-7,.12,10]}><cylinderGeometry args={[1.2,1.35,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     <mesh position={[-2,.12,11]}><cylinderGeometry args={[1.05,1.2,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     {/* south / lower buildings visible at the bottom of the satellite image */}
@@ -144,7 +180,7 @@ function Factory({locations,selected,onSelect,characterMode}:{locations:Location
     <Building x={-11.7} z={10.7} w={2.3} d={5.1} h={1.05}/>
     {/* eastern green edge / drainage corridor */}
     {[-14,-9,-4,1,6,11,16].map((z,i)=><Tree key={i} x={13.1+(i%2)*.7} z={z}/>)}
-    {pins.map(p=><group key={p.location_no} position={[p.x,.12,p.z]}>
+    {showPins&&pins.map(p=><group key={p.location_no} position={[p.x,.12,p.z]}>
       <mesh><cylinderGeometry args={[.19,.19,.08,16]}/><meshStandardMaterial color="#e84c91"/></mesh>
       <Html position={[0,1.05,0]} center distanceFactor={23} style={{pointerEvents:'auto'}}>
         <button className={selected===p.location_no?'pin pin-active':'pin'} onClick={e=>{e.stopPropagation();onSelect(p.location_no)}} title={p.name}>{p.location_no}</button>
@@ -160,7 +196,7 @@ export default function App(){
   const [locations,setLocations]=useState<Location[]>(fallbackLocations)
   const [selected,setSelected]=useState<number|null>(null)
   const [mode,setMode]=useState<'camera'|'character'>('camera')
-  const [directoryOpen,setDirectoryOpen]=useState(false)
+  const [directoryOpen,setDirectoryOpen]=useState(false)\n  const [showPins,setShowPins]=useState(false)
   const [query,setQuery]=useState('')
   useEffect(()=>{let alive=true;(async()=>{
     if(supabase){const {data}=await supabase.from('factory_locations').select('*').eq('is_active',true).order('location_no');if(alive&&data?.length)setLocations(data)}
@@ -169,18 +205,18 @@ export default function App(){
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
   return <main className="world-only">
     <KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}>
-      <Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'}/></Canvas>
+      <Canvas shadows camera={{position:[17,17,19],fov:42}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'} showPins={showPins}/></Canvas>
     </KeyboardControls>
     <div className="world-hud">
       <div className="world-brand"><span>BIS</span> BUMINDO WORLD <small>VIRTUAL FACTORY</small></div>
       <div className="world-actions">
         <button onClick={()=>setMode('camera')} className={mode==='camera'?'active':''}><Move3D size={15}/> KAMERA</button>
         <button onClick={()=>setMode('character')} className={mode==='character'?'active':''}><Footprints size={15}/> JALAN</button>
-        <button onClick={()=>setDirectoryOpen(!directoryOpen)} className={directoryOpen?'active':''}><MapPin size={15}/> LOKASI</button>
+        <button onClick={()=>{setDirectoryOpen(!directoryOpen);setShowPins(!showPins)}} className={directoryOpen?'active':''}><MapPin size={15}/> LOKASI</button>
       </div>
       <div className="world-hint">{mode==='character'?'W A S D / PANAH UNTUK BERJALAN':'GESER UNTUK MEMUTAR · SCROLL UNTUK ZOOM'}</div>
     </div>
     {active&&<div className="world-selected"><button onClick={()=>setSelected(null)} aria-label="Tutup">×</button><small>LOKASI DIPILIH · {String(active.location_no).padStart(2,'0')}</small><b>{active.name}</b></div>}
-    {directoryOpen&&<aside className="world-directory"><div className="directory-heading"><b>AREA PABRIK</b><button onClick={()=>setDirectoryOpen(false)}>×</button></div><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari area..."/></label><div className="directory-items">{filtered.map(l=><button key={l.location_no} className={selected===l.location_no?'chosen':''} onClick={()=>setSelected(l.location_no)}><span>{String(l.location_no).padStart(2,'0')}</span>{l.name}<ArrowUpRight size={13}/></button>)}</div></aside>}
+    {directoryOpen&&<aside className="world-directory"><div className="directory-heading"><b>AREA PABRIK</b><button onClick={()=>setDirectoryOpen(false)}>×</button></div><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari area..."/></label><div className="directory-items">{filtered.map(l=><button key={l.location_no} className={selected===l.location_no?'chosen':''} onClick={()=>{setSelected(l.location_no);setShowPins(true)}}><span>{String(l.location_no).padStart(2,'0')}</span>{l.name}<ArrowUpRight size={13}/></button>)}</div></aside>}
   </main>
 }
