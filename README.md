@@ -46,3 +46,6 @@ Expected public tables:
 - `quote_requests`
 
 The browser client uses only the publishable/anon key and relies on Row Level Security.
+
+
+<!-- Trigger GitHub Pages Vite deployment -->
