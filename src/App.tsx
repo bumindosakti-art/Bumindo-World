@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, Html, Environment, KeyboardControls, useKeyboardControls } from '@react-three/drei'
+import { OrbitControls, Html, KeyboardControls, useKeyboardControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { supabase } from './lib/supabase'
@@ -13,6 +13,24 @@ type Product = { id?: string; name: string; slug: string; category: string; shor
 const fallbackLocations: Location[] = [
 'POS SATPAM','AREA PARKIR SELATAN','TOILET PEKERJA','AREA PARKIR MOBIL','AREA PARKIR ARMADA','GUDANG SPAREPART','TIMBANGAN ARMADA','TITIK KUMPUL','BENGKEL TRUK','GARASI ALAT BERAT','AREA STOK PAVING','G. PRODUKSI PAVING 01','ASPHALT MIXING PLANT','BATCHING PLANT 01','G. STOK MATERIAL AMP','AREA PENCUCIAN PASIR','AREA STOK BATU BELAH','STONE CRUSHER 01','STONE CRUSHER 02','BATCHING PLANT 07','POS SATPAM & GERBANG TIMUR','AREA PARKIR MOTOR','G. BESI & CETAKAN U-DITCH','RUANG MEETING & LAB RMC','AREA STOK U-DITCH','AREA STOK PAVING','BATCHING PLANT 08','BATCHING PLANT 02','G. PRODUKSI U-DITCH','AREA PRODUKSI TIANG PANCANG 02','G. PRODUKSI PAVING & DRYCAST','BATCHING PLANT 05','BATCHING PLANT 06','G. PRODUKSI RCP','GERBANG TIMUR','STOK MATERIAL','AREA STOK TIANG PANCANG','BATCHING PLANT 01','AREA PRODUKSI TIANG PANCANG 01','KANTOR TIANG PANCANG'
 ].map((name,i)=>({location_no:i+1,name,category:'facility'}))
+
+const productPhotos: Record<string,string> = {
+  'tiang-pancang':'https://www.bumindosakti.com/assets/galeri/mobilisasi-hspd.jpg',
+  'u-ditch':'https://www.bumindosakti.com/assets/galeri/pengiriman-uditch.jpg',
+  'rcp':'https://www.bumindosakti.com/assets/galeri/Pengiriman UDitch Lokasi Driyorejo, Gresik (2).jpg',
+  'paving-block':'https://www.bumindosakti.com/assets/galeri/Pembuatan jalan Kota Baru Driyorejo.jpg',
+  'pagar-panel':'https://www.bumindosakti.com/assets/galeri/Pemasangan Pagar Panel Lokasi Driyorejo, Gresik.jpg',
+  'sheet-pile':'https://www.bumindosakti.com/assets/galeri/Pemancangan Perumahan Citra Harmoni- Sidoarjo.jpg',
+  'aspal-hotmix':'https://www.bumindosakti.com/assets/galeri/Asphalt Mixing Plant Lokasi Driyorejo Gresik.jpg',
+  'ready-mix':'https://www.bumindosakti.com/assets/galeri/Stone crusher Lokasi Driyorejo, Gresik.jpg',
+  'batu-pecah':'https://www.bumindosakti.com/assets/galeri/Stone crusher Lokasi Driyorejo, Gresik.jpg',
+  'base-course-ctb':'https://www.bumindosakti.com/assets/galeri/Supply Base Course A. lokasi Kamal, Madura.jpg',
+  'rental-alat-berat':'https://www.bumindosakti.com/assets/galeri/Wheel Loader Pembuangan Material Driyorejo Gresik.jpeg',
+  'marka-jalan':'https://www.bumindosakti.com/assets/galeri/Pekerjaan Marka Jalan Jl. Kalianak.jpg',
+  'cut-and-fill':'https://www.bumindosakti.com/assets/galeri/Perataan lahan di Jl Simorejo.jpg',
+  'survey-pemetaan':'https://www.bumindosakti.com/assets/galeri/Pembersihan Lahan Driyorejo Gresik.jpg',
+  'default':'https://www.bumindosakti.com/assets/galeri/Asphalt Mixing Plant Lokasi Driyorejo Gresik.jpg'
+}
 
 const fallbackProducts: Product[] = [
 ['Tiang Pancang','tiang-pancang','Beton Precast','Suplai tiang pancang dan layanan pemancangan.'],
@@ -93,7 +111,6 @@ function Factory({locations,selected,onSelect,characterMode}:{locations:Location
     <fog attach="fog" args={['#c8d5d0',42,82]}/>
     <ambientLight intensity={1.25}/>
     <directionalLight position={[12,24,10]} intensity={2.1} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
-    <Environment preset="city"/>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow><planeGeometry args={[34,44]}/><meshStandardMaterial color="#71806b"/></mesh>
     <mesh position={[0,-.12,0]} receiveShadow><boxGeometry args={[29,.2,39]}/><meshStandardMaterial color="#b5aa96"/></mesh>
     {/* perimeter access and internal concrete circulation */}
@@ -184,7 +201,7 @@ export default function App(){
       </div>
       <p className="map-disclaimer">3D layout reconstructed from the user's satellite reference. Building footprints and circulation are approximations; numbered facility pins remain provisional until each area is confirmed on site.</p>
     </section>
-    <section className="products-section" id="products"><div className="section-head"><div><div className="eyebrow"><span/> WHAT WE BUILD</div><h2>OUR CORE<br/><em>SOLUTIONS.</em></h2></div><p>From precast concrete to infrastructure support, explore the solutions in Bumindo's portfolio.</p></div><div className="product-grid">{products.map((p,i)=><article className="product-card" key={p.slug}><div className="product-number">0{i+1}</div><div className={'product-art art-'+(i%4)}><div className="concrete-shape">{i%4===0?'▰':i%4===1?'◫':i%4===2?'◯':'▱'}</div><span>{p.category}</span></div><div className="product-card-bottom"><div><h3>{p.name}</h3><p>{p.short_description}</p></div><button aria-label={'Request '+p.name} onClick={()=>setQuote(true)}><ArrowUpRight/></button></div></article>)}</div></section>
+    <section className="products-section" id="products"><div className="section-head"><div><div className="eyebrow"><span/> WHAT WE BUILD</div><h2>OUR CORE<br/><em>SOLUTIONS.</em></h2></div><p>From precast concrete to infrastructure support, explore the solutions in Bumindo's portfolio.</p></div><div className="product-grid">{products.map((p,i)=><article className="product-card" key={p.slug}><div className="product-number">0{i+1}</div><div className={'product-art art-'+(i%4)} style={{backgroundImage:`linear-gradient(180deg,rgba(18,20,20,.02) 20%,rgba(18,20,20,.78) 100%),url("${productPhotos[p.slug] || productPhotos['default']}")`}}><span>{p.category}</span></div><div className="product-card-bottom"><div><h3>{p.name}</h3><p>{p.short_description}</p></div><button aria-label={'Request '+p.name} onClick={()=>setQuote(true)}><ArrowUpRight/></button></div></article>)}</div></section>
     <section className="about-section" id="about"><div><div className="eyebrow"><span/> ABOUT BUMINDO</div><h2>BUILT ON<br/><em>TRUST.</em></h2></div><div className="about-copy"><p className="about-lead">PT Bumindo Sakti is a construction company established in December 2012 and based in Driyorejo, Gresik, East Java.</p><p>Starting as a precast concrete producer of piles and U-Ditch, Bumindo has expanded into stone crushing, heavy equipment rental, hotmix asphalt, ready-mix concrete, and paving block.</p><div className="stats"><div><b>2012</b><span>ESTABLISHED</span></div><div><b>40</b><span>FACTORY POINTS</span></div><div><b>14</b><span>PRODUCT & SERVICE LINES</span></div></div></div></section>
     <footer><div className="footer-brand">BIS<span> / BUMINDO WORLD</span></div><p>BUILDING THE NEXT CHAPTER OF INFRASTRUCTURE.<br/>Driyorejo, Gresik · bumindosakti@gmail.com · 085-100-24-8000</p><div className="footer-actions"><button onClick={()=>setQuote(true)}>LET'S BUILD SOMETHING <ArrowUpRight size={16}/></button><a href="https://wa.me/6285100248000" target="_blank" rel="noreferrer">WHATSAPP SALES <ArrowUpRight size={14}/></a></div><small>© {new Date().getFullYear()} PT Bumindo Sakti. Virtual experience concept.</small></footer>
     {quote&&<div className="modal-backdrop" onClick={()=>setQuote(false)}><div className="quote-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setQuote(false)}><X/></button>{sent?<><div className="eyebrow dark">REQUEST RECEIVED</div><h2>THANK YOU.</h2><p>Your request has been recorded. Our team can follow up using the contact details provided.</p><button className="primary-btn" onClick={()=>{setQuote(false);setSent(false)}}>CLOSE</button></>:<><div className="eyebrow dark">LET'S WORK TOGETHER</div><h2>GET A QUOTE.</h2><p>Tell us what your project needs.</p><form onSubmit={sendQuote}><input name="name" placeholder="Your name" required/><input name="company" placeholder="Company (optional)"/><input name="whatsapp" placeholder="WhatsApp number" required/><select name="product"><option value="">Select product / service</option>{products.map(p=><option key={p.slug}>{p.name}</option>)}</select><textarea name="message" placeholder="Project details (optional)"/><button className="primary-btn" type="submit">SEND REQUEST <ArrowUpRight size={16}/></button></form></>}</div></div>}
