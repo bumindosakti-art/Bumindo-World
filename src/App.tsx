@@ -91,15 +91,15 @@ function SafetyMarkings(){
 }
 function StorageSilo({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>
-    <mesh position={[0,1.35,0]} castShadow><cylinderGeometry args={[.72,.72,2.5,20]}/><meshStandardMaterial color="#aeb8b8" metalness={.35} roughness:.55/></mesh>
-    <mesh position={[0,2.7,0]}><coneGeometry args={[.78,.55,20]}/><meshStandardMaterial color="#69777a" metalness={.25} roughness:.6/></mesh>
+    <mesh position={[0,1.35,0]} castShadow><cylinderGeometry args={[.72,.72,2.5,20]}/><meshStandardMaterial color="#aeb8b8" metalness={.35} roughness={.55}/></mesh>
+    <mesh position={[0,2.7,0]}><coneGeometry args={[.78,.55,20]}/><meshStandardMaterial color="#69777a" metalness={.25} roughness={.6}/></mesh>
     <mesh position={[0,.12,0]}><cylinderGeometry args={[.78,.78,.22,20]}/><meshStandardMaterial color="#687579"/></mesh>
     <mesh position={[.74,1.3,0]}><boxGeometry args={[.08,2.15,.08]}/><meshStandardMaterial color="#59676b"/></mesh>
   </group>
 }
 function Conveyor({x,z,rotation=0}:{x:number;z:number;rotation?:number}){
   return <group position={[x,0,z]} rotation={[0,rotation,0]}>
-    <mesh position={[0,1.05,0]} rotation={[0,0,-.18]} castShadow><boxGeometry args={[5,.22,.72]}/><meshStandardMaterial color="#41494a" metalness={.25} roughness:.75/></mesh>
+    <mesh position={[0,1.05,0]} rotation={[0,0,-.18]} castShadow><boxGeometry args={[5,.22,.72]}/><meshStandardMaterial color="#41494a" metalness={.25} roughness={.75}/></mesh>
     {[-2,0,2].map((p)=><group key={p} position={[p,.5,0]}><mesh position={[0,.18,0]}><boxGeometry args={[.12,.8,.12]}/><meshStandardMaterial color="#596568"/></mesh><mesh position={[0,.6,0]}><boxGeometry args={[.55,.08,.85]}/><meshStandardMaterial color="#747e7f"/></mesh></group>)}
   </group>
 }
@@ -141,7 +141,8 @@ function WalkableMascot(){
 function Factory({locations,selected,onSelect,characterMode,showPins}:{locations:Location[];selected:number|null;onSelect:(n:number)=>void;characterMode:boolean;showPins:boolean}){
   // The arrangement follows the portrait satellite image: long production roofs in the
   // upper half, a broad open work yard in the middle, and separate sheds along the south.
-  const pinSlots:[number,number][]=[[-12,17],[-9,15],[-12,11],[-8,11],[-4,11],[-12,5],[-7,7],[-2,16],[-12,1],[-9,-3],[9,10],[8,4],[1,-17],[-3,-4],[-7,-16],[-11,-7],[-8,-10],[-4,-15],[0,-15],[4,-15],[12,-17],[11,14],[6,-2],[2,2],[5,9],[10,7],[7,-5],[3,-9],[8,-12],[11,-8],[-1,14],[-5,16],[4,-10],[-2,-12],[13,4],[13,8],[-10,17],[0,-17],[5,-17],[10,-12]]\n  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:pinSlots[i%pinSlots.length][0],z:pinSlots[i%pinSlots.length][1]})),[locations])
+  const pinSlots:[number,number][]=[[-12,17],[-9,15],[-12,11],[-8,11],[-4,11],[-12,5],[-7,7],[-2,16],[-12,1],[-9,-3],[9,10],[8,4],[1,-17],[-3,-4],[-7,-16],[-11,-7],[-8,-10],[-4,-15],[0,-15],[4,-15],[12,-17],[11,14],[6,-2],[2,2],[5,9],[10,7],[7,-5],[3,-9],[8,-12],[11,-8],[-1,14],[-5,16],[4,-10],[-2,-12],[13,4],[13,8],[-10,17],[0,-17],[5,-17],[10,-12]]
+  const pins=useMemo(()=>locations.map((l,i)=>({...l,x:pinSlots[i%pinSlots.length][0],z:pinSlots[i%pinSlots.length][1]})),[locations])
   return <>
     <color attach="background" args={['#c8d5d0']}/>
     <fog attach="fog" args={['#c8d5d0',42,82]}/>
@@ -170,7 +171,12 @@ function Factory({locations,selected,onSelect,characterMode,showPins}:{locations
     <YardStack x={7.2} z={7.2} count={3}/>
     <PipeStorage x={-1.5} z={12.3}/>
     <YardTruck x={5.8} z={11.2}/>
-    <YardTruck x={-8.5} z={1.2}/>\n    <SafetyMarkings/>\n    <StorageSilo x={-11.3} z={-12.8}/>\n    <StorageSilo x={-9.3} z={-12.8}/>\n    <Conveyor x={-5.1} z={-8.1} rotation={-.22}/>\n    <PerimeterFence/>
+    <YardTruck x={-8.5} z={1.2}/>
+    <SafetyMarkings/>
+    <StorageSilo x={-11.3} z={-12.8}/>
+    <StorageSilo x={-9.3} z={-12.8}/>
+    <Conveyor x={-5.1} z={-8.1} rotation={-.22}/>
+    <PerimeterFence/>
     <mesh position={[-7,.12,10]}><cylinderGeometry args={[1.2,1.35,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     <mesh position={[-2,.12,11]}><cylinderGeometry args={[1.05,1.2,.24,20]}/><meshStandardMaterial color="#aaa69b"/></mesh>
     {/* south / lower buildings visible at the bottom of the satellite image */}
@@ -196,7 +202,8 @@ export default function App(){
   const [locations,setLocations]=useState<Location[]>(fallbackLocations)
   const [selected,setSelected]=useState<number|null>(null)
   const [mode,setMode]=useState<'camera'|'character'>('camera')
-  const [directoryOpen,setDirectoryOpen]=useState(false)\n  const [showPins,setShowPins]=useState(false)
+  const [directoryOpen,setDirectoryOpen]=useState(false)
+  const [showPins,setShowPins]=useState(false)
   const [query,setQuery]=useState('')
   useEffect(()=>{let alive=true;(async()=>{
     if(supabase){const {data}=await supabase.from('factory_locations').select('*').eq('is_active',true).order('location_no');if(alive&&data?.length)setLocations(data)}
