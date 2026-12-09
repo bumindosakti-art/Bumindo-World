@@ -52,12 +52,31 @@ const fallbackProducts: Product[] = [
 // Reconstructed footprint based on the user's satellite screenshot.
 // Coordinates are relative to the site image; exact dimensions still need a measured site plan.
 function Building({x,z,w,d,h=1.6,roof='#69747a',wall='#c9c7c1'}:{x:number;z:number;w:number;d:number;h?:number;roof?:string;wall?:string}){
+  const roofAngle=Math.atan2(.72,d/2)
+  const roofLength=Math.sqrt((d/2)*(d/2)+.72*.72)+.18
+  const bays=Math.max(3,Math.floor(w/1.15))
   return <group position={[x,0,z]}>
-    <mesh position={[0,h/2,0]} castShadow receiveShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={wall} roughness={.9}/></mesh>
-    <mesh position={[0,h+.07,0]} castShadow><boxGeometry args={[w+.18,.16,d+.18]}/><meshStandardMaterial color={roof} roughness={.82} metalness={.22}/></mesh>
-    {Array.from({length:Math.max(3,Math.floor(w*2.2))},(_,i)=><mesh key={'rib'+i} position={[-w/2+.12+i*(w/Math.max(3,Math.floor(w*2.2)-1)),h+.16,0]}><boxGeometry args={[.035,.035,d+.12]}/><meshStandardMaterial color="#aab1b3" metalness={.42} roughness={.55}/></mesh>)}
-    {Array.from({length:Math.max(2,Math.floor(w/1.6))},(_,i)=><mesh key={'door'+i} position={[-w/2+.55+i*(w/Math.max(2,Math.floor(w/1.6)-1)),h*.48,d/2+.012]}><boxGeometry args={[.42,.62,.025]}/><meshStandardMaterial color="#59636a"/></mesh>)}
-    <mesh position={[0,.06,d/2+.03]}><boxGeometry args={[Math.min(2.2,w*.35),.12,.08]}/><meshStandardMaterial color="#e84c91"/></mesh>
+    {/* reinforced concrete plinth and corrugated industrial wall panels */}
+    <mesh position={[0,.24,0]} castShadow receiveShadow><boxGeometry args={[w+.08,.48,d+.08]}/><meshStandardMaterial color="#858984" roughness={.96}/></mesh>
+    <mesh position={[0,.48,0]}><boxGeometry args={[w,h-.48,d]}/><meshStandardMaterial color={wall} roughness:.88/></mesh>
+    {Array.from({length:Math.max(4,Math.floor(w*2))},(_,i)=><mesh key={'wallrib'+i} position={[-w/2+.08+i*(w-.16)/(Math.max(4,Math.floor(w*2))-1),h*.56,d/2+.014]}><boxGeometry args={[.035,h*.94,.028]}/><meshStandardMaterial color="#aeb2ad" metalness={.16} roughness={.7}/></mesh>)}
+    {Array.from({length:Math.max(3,Math.floor(d*1.3))},(_,i)=><mesh key={'siderib'+i} position={[w/2+.014,h*.56,-d/2+.08+i*(d-.16)/(Math.max(3,Math.floor(d*1.3))-1)]}><boxGeometry args={[.028,h*.94,.035]}/><meshStandardMaterial color="#aeb2ad" metalness={.16} roughness={.7}/></mesh>)}
+    {/* two pitched metal roof planes, ridge cap and eaves */}
+    <mesh position={[0,h+.32,-d/4]} rotation={[roofAngle,0,0]} castShadow><boxGeometry args={[w+.38,roofLength,.14]}/><meshStandardMaterial color={roof} roughness:.72 metalness={.28}/></mesh>
+    <mesh position={[0,h+.32,d/4]} rotation={[-roofAngle,0,0]} castShadow><boxGeometry args={[w+.38,roofLength,.14]}/><meshStandardMaterial color={roof} roughness:.72 metalness={.28}/></mesh>
+    <mesh position={[0,h+.69,0]}><boxGeometry args={[w+.46,.13,.2]}/><meshStandardMaterial color="#515d62" metalness={.32} roughness={.65}/></mesh>
+    {Array.from({length:bays+1},(_,i)=><group key={'frame'+i} position={[-w/2+i*w/bays,0,0]}>
+      <mesh position={[0,h*.51,-d/2+.06]}><boxGeometry args={[.09,h,.09]}/><meshStandardMaterial color="#59666b" metalness={.35}/></mesh>
+      <mesh position={[0,h*.51,d/2-.06]}><boxGeometry args={[.09,h,.09]}/><meshStandardMaterial color="#59666b" metalness={.35}/></mesh>
+      <mesh position={[0,h+.04,0]}><boxGeometry args={[.08,.08,d]}/><meshStandardMaterial color="#59666b" metalness={.35}/></mesh>
+    </group>)}
+    {/* roller doors, personnel door and high clerestory windows */}
+    {Array.from({length:Math.max(1,Math.floor(w/3))},(_,i)=><group key={'door'+i} position={[-w/2+1.25+i*(w/Math.max(1,Math.floor(w/3))),.78,d/2+.035]}>
+      <mesh><boxGeometry args={[1.45,1.48,.06]}/><meshStandardMaterial color="#48565c" roughness:.72/></mesh>
+      {Array.from({length:7},(_,j)=><mesh key={j} position={[0,-.62+j*.19,.038]}><boxGeometry args={[1.36,.025,.018]}/><meshStandardMaterial color="#9aa3a4" metalness:.45}/></mesh>)}
+    </group>)}
+    {Array.from({length:Math.max(2,Math.floor(w/1.8))},(_,i)=><mesh key={'window'+i} position={[-w/2+.9+i*(w/Math.max(2,Math.floor(w/1.8)-1)),h-.34,d/2+.025]}><boxGeometry args={[.68,.28,.035]}/><meshStandardMaterial color="#536d78" metalness:.25 roughness:.3/></mesh>)}
+    <mesh position={[0,.055,d/2+.12]}><boxGeometry args={[Math.min(2.5,w*.32),.11,.22]}/><meshStandardMaterial color="#d94d87" roughness:.7/></mesh>
   </group>
 }
 function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
