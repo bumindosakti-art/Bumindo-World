@@ -139,14 +139,63 @@ function PerimeterFence(){
 }
 function WalkableMascot(){
   const ref=useRef<THREE.Group>(null)
-  const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null)
-  const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null)
-  const hair=useRef<THREE.Group>(null)
+  const texture=useMemo(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=128;canvas.height=48
+    const ctx=canvas.getContext('2d')!
+    const px=(x:number,y:number,w:number,h:number,c:string)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+    const outline='#343044',skin='#f4c4a5',hair='#292634',pink='#e63f91',lightPink='#ff91bd',white='#fff7e9',navy='#35445c',boot='#343744',gold='#f3c95c'
+    for(let frame=0;frame<4;frame++){
+      const ox=frame*32
+      // tiny pixel-art walk cycle: alternating boots and swinging hands
+      const step=[-2,0,2,0][frame]
+      // Hair silhouette behind the face
+      px(ox+9,11,14,14,outline);px(ox+8,14,16,12,hair);px(ox+7,17,4,15,outline);px(ox+21,17,4,15,outline)
+      px(ox+9,13,14,12,hair);px(ox+8,19,3,11,hair);px(ox+21,18,3,13,hair)
+      // Neck and face
+      px(ox+13,22,6,4,skin);px(ox+10,14,12,12,outline);px(ox+11,15,10,10,skin)
+      px(ox+10,15,2,5,hair);px(ox+20,15,2,5,hair)
+      // fringe
+      px(ox+10,13,12,4,hair);px(ox+12,16,3,3,hair);px(ox+17,15,3,4,hair)
+      // eyes, brows, nose, smile and cheek pixels
+      px(ox+12,19,2,1,outline);px(ox+18,19,2,1,outline)
+      px(ox+13,20,1,2,'#fff');px(ox+19,20,1,2,'#fff')
+      px(ox+15,22,2,1,'#d88d7b');px(ox+14,24,4,1,'#a84f68')
+      px(ox+11,22,2,1,'#ee9298');px(ox+19,22,2,1,'#ee9298')
+      // Safety helmet: brim, dome, ridge and BIS pink band
+      px(ox+7,12,18,3,outline);px(ox+9,8,14,5,outline);px(ox+11,6,10,3,outline)
+      px(ox+8,11,16,2,white);px(ox+10,8,12,4,white);px(ox+12,7,8,2,'#fffdf7')
+      px(ox+9,12,14,1,pink);px(ox+14,10,4,1,'#f4dce7')
+      // torso jacket with collar, zipper, company badge and pockets
+      px(ox+9,26,14,12,outline);px(ox+10,27,12,10,pink)
+      px(ox+14,26,4,2,white);px(ox+15,28,2,8,'#ffd5e5')
+      px(ox+11,31,3,3,lightPink);px(ox+18,31,3,3,'#c92c78')
+      px(ox+11,32,3,1,white);px(ox+18,32,3,1,white)
+      px(ox+15,30,1,1,gold);px(ox+15,34,1,1,gold)
+      // arms and yellow reflective cuffs, swinging per frame
+      const armL=frame===1?-1:frame===3?1:0,armR=-armL
+      px(ox+6,27+armL,4,8,outline);px(ox+7,28+armL,2,6,pink);px(ox+7,34+armL,2,2,gold);px(ox+7,36+armL,2,2,skin)
+      px(ox+22,27+armR,4,8,outline);px(ox+23,28+armR,2,6,pink);px(ox+23,34+armR,2,2,gold);px(ox+23,36+armR,2,2,skin)
+      // belt and navy work trousers
+      px(ox+11,37,10,2,outline);px(ox+12,37,8,1,gold)
+      px(ox+12,38,3,5,outline);px(ox+17,38,3,5,outline)
+      px(ox+13,38,2,4,navy);px(ox+17,38,2,4,navy)
+      // pixel boots with contrasting soles
+      px(ox+10+Math.max(0,-step),42,5,4,outline);px(ox+18+Math.max(0,step),42,5,4,outline)
+      px(ox+11+Math.max(0,-step),42,3,2,boot);px(ox+19+Math.max(0,step),42,3,2,boot)
+      px(ox+10+Math.max(0,-step),46,6,1,gold);px(ox+18+Math.max(0,step),46,6,1,gold)
+      // backpack edge and small radio aerial
+      px(ox+7,28,2,8,'#596b78');px(ox+6,26,2,3,'#596b78');px(ox+8,25,1,2,gold)
+    }
+    const map=new THREE.CanvasTexture(canvas)
+    map.magFilter=THREE.NearestFilter;map.minFilter=THREE.NearestFilter;map.colorSpace=THREE.SRGBColorSpace
+    map.generateMipmaps=false;map.wrapS=THREE.ClampToEdgeWrapping;map.repeat.set(.25,1);map.offset.set(0,0)
+    return map
+  },[])
   const [,get]=useKeyboardControls<'forward'|'backward'|'left'|'right'>()
   useFrame((state,delta)=>{
     if(!ref.current)return
-    const keys=get()
-    const moving=keys.forward||keys.backward||keys.left||keys.right
+    const keys=get(),moving=keys.forward||keys.backward||keys.left||keys.right
     const speed=3.1*delta
     if(keys.forward)ref.current.position.z-=speed
     if(keys.backward)ref.current.position.z+=speed
@@ -154,80 +203,15 @@ function WalkableMascot(){
     if(keys.right)ref.current.position.x+=speed
     ref.current.position.x=THREE.MathUtils.clamp(ref.current.position.x,-22,22)
     ref.current.position.z=THREE.MathUtils.clamp(ref.current.position.z,-15,15)
-    const swing=moving?Math.sin(state.clock.elapsedTime*11)*.52:0
-    if(leftLeg.current)leftLeg.current.rotation.x=swing
-    if(rightLeg.current)rightLeg.current.rotation.x=-swing
-    if(leftArm.current)leftArm.current.rotation.x=-swing*.72-.08
-    if(rightArm.current)rightArm.current.rotation.x=swing*.72-.08
-    if(hair.current)hair.current.rotation.z=Math.sin(state.clock.elapsedTime*2.4)*.025
-    ref.current.position.y=moving?Math.abs(Math.sin(state.clock.elapsedTime*11))*.035:Math.sin(state.clock.elapsedTime*2.4)*.018
+    const frame=moving?Math.floor(state.clock.elapsedTime*9)%4:0
+    texture.offset.x=frame*.25
+    ref.current.position.y=moving?Math.abs(Math.sin(state.clock.elapsedTime*9))*.025:Math.sin(state.clock.elapsedTime*2)*.012
   })
-  const skin='#f2bd98',pink='#e83f91',dark='#292b35',boot='#343944'
-  return <group ref={ref} position={[0,0,13]} scale={1.12}>
-    {/* Shadow and feet */}
-    <mesh position={[0,.025,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.48,8]}/><meshBasicMaterial color="#36443a" transparent opacity={.23}/></mesh>
-    <group ref={leftLeg} position={[-.16,.55,0]}>
-      <mesh position={[0,-.19,0]}><boxGeometry args={[.19,.42,.22]}/><meshStandardMaterial color="#303b49" flatShading/></mesh>
-      <mesh position={[0,-.4,.08]}><boxGeometry args={[.25,.16,.36]}/><meshStandardMaterial color={boot} flatShading/></mesh>
-      <mesh position={[0,-.31,.265]}><boxGeometry args={[.16,.045,.018]}/><meshStandardMaterial color="#e8e5dc"/></mesh>
-    </group>
-    <group ref={rightLeg} position={[.16,.55,0]}>
-      <mesh position={[0,-.19,0]}><boxGeometry args={[.19,.42,.22]}/><meshStandardMaterial color="#303b49" flatShading/></mesh>
-      <mesh position={[0,-.4,.08]}><boxGeometry args={[.25,.16,.36]}/><meshStandardMaterial color={boot} flatShading/></mesh>
-      <mesh position={[0,-.31,.265]}><boxGeometry args={[.16,.045,.018]}/><meshStandardMaterial color="#e8e5dc"/></mesh>
-    </group>
-    {/* Work trousers, belt and pink company jacket */}
-    <mesh position={[0,.63,0]}><boxGeometry args={[.48,.34,.29]}/><meshStandardMaterial color="#344354" flatShading/></mesh>
-    <mesh position={[0,.81,0]}><boxGeometry args={[.53,.11,.32]}/><meshStandardMaterial color="#e7b94e" flatShading/></mesh>
-    <mesh position={[0,1.12,0]} castShadow><boxGeometry args={[.62,.58,.36]}/><meshStandardMaterial color={pink} flatShading/></mesh>
-    <mesh position={[0,1.12,.188]}><boxGeometry args={[.09,.48,.025]}/><meshStandardMaterial color="#f8d5e5" flatShading/></mesh>
-    <mesh position={[-.2,1.02,.205]}><boxGeometry args={[.18,.2,.045]}/><meshStandardMaterial color="#f5d5e4" flatShading/></mesh>
-    <mesh position={[-.2,1.03,.232]}><boxGeometry args={[.11,.1,.012]}/><meshStandardMaterial color="#c52c76" flatShading/></mesh>
-    <mesh position={[.22,.94,.2]}><boxGeometry args={[.14,.22,.07]}/><meshStandardMaterial color="#d8a33c" flatShading/></mesh>
-    {/* Collar and neck */}
-    <mesh position={[0,1.44,0]}><boxGeometry args={[.18,.12,.18]}/><meshStandardMaterial color={skin} flatShading/></mesh>
-    <mesh position={[0,1.53,.015]}><boxGeometry args={[.43,.43,.36]}/><meshStandardMaterial color={skin} flatShading/></mesh>
-    {/* Hair cap, side locks, fringe */}
-    <group ref={hair}>
-      <mesh position={[0,1.69,-.035]}><boxGeometry args={[.49,.3,.39]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-      <mesh position={[-.23,1.51,.035]}><boxGeometry args={[.13,.42,.34]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-      <mesh position={[.23,1.51,.035]}><boxGeometry args={[.13,.42,.34]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-      <mesh position={[-.12,1.78,.17]}><boxGeometry args={[.22,.12,.12]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-      <mesh position={[.1,1.73,.18]}><boxGeometry args={[.2,.1,.1]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-      <mesh position={[.28,1.34,-.02]}><boxGeometry args={[.12,.23,.16]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-    </group>
-    {/* Face details */}
-    <mesh position={[-.105,1.56,.202]}><boxGeometry args={[.055,.075,.025]}/><meshStandardMaterial color="#fff" flatShading/></mesh>
-    <mesh position={[.105,1.56,.202]}><boxGeometry args={[.055,.075,.025]}/><meshStandardMaterial color="#fff" flatShading/></mesh>
-    <mesh position={[-.095,1.555,.22]}><boxGeometry args={[.027,.05,.018]}/><meshStandardMaterial color="#273b51" flatShading/></mesh>
-    <mesh position={[.115,1.555,.22]}><boxGeometry args={[.027,.05,.018]}/><meshStandardMaterial color="#273b51" flatShading/></mesh>
-    <mesh position={[-.11,1.59,.22]}><boxGeometry args={[.07,.018,.02]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-    <mesh position={[.1,1.59,.22]}><boxGeometry args={[.07,.018,.02]}/><meshStandardMaterial color={dark} flatShading/></mesh>
-    <mesh position={[0,1.48,.22]}><boxGeometry args={[.045,.035,.025]}/><meshStandardMaterial color="#dc9478" flatShading/></mesh>
-    <mesh position={[0,1.405,.22]}><boxGeometry args={[.09,.025,.02]}/><meshStandardMaterial color="#a84f5b" flatShading/></mesh>
-    <mesh position={[-.19,1.47,.2]}><boxGeometry args={[.07,.045,.02]}/><meshStandardMaterial color="#e98e91" flatShading/></mesh>
-    <mesh position={[.19,1.47,.2]}><boxGeometry args={[.07,.045,.02]}/><meshStandardMaterial color="#e98e91" flatShading/></mesh>
-    {/* White safety helmet with pink BIS stripe */}
-    <mesh position={[0,1.91,0]}><boxGeometry args={[.63,.13,.53]}/><meshStandardMaterial color="#fffdf2" flatShading/></mesh>
-    <mesh position={[0,2.025,-.015]}><boxGeometry args={[.49,.16,.42]}/><meshStandardMaterial color="#fffdf2" flatShading/></mesh>
-    <mesh position={[0,2.12,-.025]}><boxGeometry args={[.29,.08,.3]}/><meshStandardMaterial color="#f4f0df" flatShading/></mesh>
-    <mesh position={[0,1.91,.275]}><boxGeometry args={[.35,.055,.025]}/><meshStandardMaterial color={pink} flatShading/></mesh>
-    <mesh position={[0,1.91,.292]}><boxGeometry args={[.13,.035,.012]}/><meshStandardMaterial color="#fff" flatShading/></mesh>
-    {/* Arms, reflective cuffs and gloves */}
-    <group ref={leftArm} position={[-.36,1.31,0]}>
-      <mesh position={[0,-.17,0]}><boxGeometry args={[.19,.39,.2]}/><meshStandardMaterial color={pink} flatShading/></mesh>
-      <mesh position={[0,-.39,.015]}><boxGeometry args={[.17,.12,.18]}/><meshStandardMaterial color="#f0c85b" flatShading/></mesh>
-      <mesh position={[0,-.51,.035]}><boxGeometry args={[.17,.14,.17]}/><meshStandardMaterial color="#f3d0ad" flatShading/></mesh>
-    </group>
-    <group ref={rightArm} position={[.36,1.31,0]}>
-      <mesh position={[0,-.17,0]}><boxGeometry args={[.19,.39,.2]}/><meshStandardMaterial color={pink} flatShading/></mesh>
-      <mesh position={[0,-.39,.015]}><boxGeometry args={[.17,.12,.18]}/><meshStandardMaterial color="#f0c85b" flatShading/></mesh>
-      <mesh position={[0,-.51,.035]}><boxGeometry args={[.17,.14,.17]}/><meshStandardMaterial color="#f3d0ad" flatShading/></mesh>
-    </group>
-    {/* Backpack / radio */}
-    <mesh position={[0,1.12,-.22]}><boxGeometry args={[.37,.43,.16]}/><meshStandardMaterial color="#56636a" flatShading/></mesh>
-    <mesh position={[.23,1.23,-.12]}><boxGeometry args={[.12,.2,.13]}/><meshStandardMaterial color="#e8c34f" flatShading/></mesh>
-    <mesh position={[.23,1.37,-.12]}><boxGeometry args={[.035,.16,.035]}/><meshStandardMaterial color="#424e52" flatShading/></mesh>
+  return <group ref={ref} position={[0,0,13]}>
+    <mesh position={[0,.025,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.43,12]}/><meshBasicMaterial color="#263c32" transparent opacity={.28}/></mesh>
+    <sprite position={[0,1.08,0]} scale={[1.55,2.35,1]}>
+      <spriteMaterial map={texture} transparent alphaTest={.08} depthWrite={false} sizeAttenuation/>
+    </sprite>
   </group>
 }
 function Gatehouse({x,z}:{x:number;z:number}){
