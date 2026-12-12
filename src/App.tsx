@@ -302,12 +302,12 @@ function Factory({locations,selected,onSelect,characterMode,showPins}:{locations
     return <group position={[x,0,z]}>{Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=><YardStack key={r+"-"+c} x={c*1.0-(cols-1)*.5} z={r*.9} count={3}/>))}<mesh position={[0,.015,rows*.45]}><boxGeometry args={[cols*1.25+.7,.025,rows*1.0+.7]}/><meshStandardMaterial color={color} roughness={1}/></mesh></group>
   }
   return <>
-    <color attach="background" args={['#9bc9e8']}/>
-    <fog attach="fog" args={['#9bc9e8',65,115]}/>
+    <color attach="background" args={['#a8d8f0']}/>
+    <fog attach="fog" args={['#a8d8f0',58,108]}/>
     <ambientLight intensity={1.35}/>
     <hemisphereLight args={['#e9f5ff','#7d846d',1.05]}/>
     <directionalLight position={[18,28,14]} intensity={1.7} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/>
-    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.38,0]} receiveShadow><planeGeometry args={[180,180]}/><meshStandardMaterial color="#6fa65a" flatShading/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.38,0]} receiveShadow><planeGeometry args={[180,180]}/><meshStandardMaterial color="#79b85e" flatShading/></mesh>
     {/* Parcel boundary follows the irregular outline visible in the supplied plan. */}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.2,0]} receiveShadow>
       <shapeGeometry args={[siteShape]}/><meshStandardMaterial color="#b7a88e" roughness={1} side={THREE.DoubleSide}/>
@@ -398,7 +398,7 @@ export default function App(){
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
   return <main className="world-only">
     <KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}>
-      <Canvas shadows dpr={0.72} gl={{antialias:false,powerPreference:'high-performance'}} camera={{position:[27,34,27],fov:34}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'} showPins={showPins}/></Canvas>
+      <Canvas shadows dpr={0.58} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.NoToneMapping}} camera={{position:[27,34,27],fov:34}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'} showPins={showPins}/></Canvas>
     </KeyboardControls>
     <div className="world-hud">
       <div className="world-brand"><span>BIS</span> BUMINDO WORLD <small>VIRTUAL FACTORY</small></div>
