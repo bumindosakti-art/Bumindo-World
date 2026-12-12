@@ -109,3 +109,11 @@ html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}
  .world-directory{top:98px;right:8px;bottom:8px}
  .world-selected{right:8px;bottom:8px}
 }
+
+/* Retro pixel-art presentation: render the 3D world at a deliberately low internal resolution. */
+.world-only canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.world-only{background:#9ccce0;}
+.world-hud{filter:drop-shadow(0 1px 1px #ffffff66)}
+.world-actions button{border-color:#d7dfcf;background:#f4eddbed;color:#344b47;box-shadow:2px 2px 0 #7e9385}
+.world-actions button.active{background:#dc6097;color:#fff;border-color:#a94370}
+.world-selected,.world-directory{border:2px solid #526f68;box-shadow:4px 4px 0 #607d70}
