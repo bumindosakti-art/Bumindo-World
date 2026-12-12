@@ -250,18 +250,160 @@ function Weighbridge({x,z}:{x:number;z:number}){
   </group>
 }
 function BatchPlant({x,z}:{x:number;z:number}){
+  const steel="#40575b",steel2="#70888a",yellow="#e9b94f",pink="#d94d91",concrete="#bdb8aa",dark="#26383b",belt="#30383a";
   return <group position={[x,0,z]}>
-    <mesh position={[0,.08,0]}><boxGeometry args={[3.4,.16,2.8]}/><meshStandardMaterial color="#d8c7a6" flatShading/></mesh>
-    {[-1.35,1.35].flatMap(xx=>[-1.05,1.05].map(zz=><mesh key={xx+':'+zz} position={[xx,1.35,zz]} castShadow><boxGeometry args={[.16,2.55,.16]}/><meshStandardMaterial color="#4e7775" flatShading/></mesh>))}
-    {[.25,1.25,2.25].map(y=><mesh key={y} position={[0,y,-1.08]}><boxGeometry args={[2.85,.12,.12]}/><meshStandardMaterial color="#e8ad58" flatShading/></mesh>)}
-    <mesh position={[0,2.55,0]} castShadow><boxGeometry args={[1.65,.55,1.65]}/><meshStandardMaterial color="#e8d8b9" flatShading/></mesh>
-    <mesh position={[0,2.95,0]}><cylinderGeometry args={[.5,.62,.35,7]}/><meshStandardMaterial color="#6f9d99" flatShading/></mesh>
-    <mesh position={[0,3.2,0]}><coneGeometry args={[.56,.3,7]}/><meshStandardMaterial color="#d7a05d" flatShading/></mesh>
-    <mesh position={[.95,.82,.2]} rotation={[0,0,-.34]} castShadow><boxGeometry args={[1.9,.24,.42]}/><meshStandardMaterial color="#4c6564" flatShading/></mesh>
-    <mesh position={[.95,.98,.2]} rotation={[0,0,-.34]}><boxGeometry args={[1.72,.07,.34]}/><meshStandardMaterial color="#e9bd59" flatShading/></mesh>
-    <mesh position={[-.88,2.1,1.15]}><boxGeometry args={[.72,.46,.08]}/><meshStandardMaterial color="#dc6097" flatShading/></mesh>
-    <mesh position={[-.88,2.1,1.2]}><boxGeometry args={[.5,.12,.03]}/><meshStandardMaterial color="#fff0d1" flatShading/></mesh>
-    <mesh position={[0,3.42,0]}><boxGeometry args={[.2,.25,.2]}/><meshStandardMaterial color="#647a74" flatShading/></mesh>
+    {/* reinforced concrete machine foundation */}
+    <mesh position={[0,.12,0]} receiveShadow><boxGeometry args={[5.8,.24,4.8]}/><meshStandardMaterial color="#c8c0ae" flatShading/></mesh>
+    <mesh position={[0,.26,0]}><boxGeometry args={[5.35,.08,4.35]}/><meshStandardMaterial color="#e1d7c4" flatShading/></mesh>
+    {/* four structural legs and cross bracing */}
+    {[-2.15,2.15].flatMap((xx)=>[-1.55,1.55].map(zz=><mesh key={xx+":"+zz} position={[xx,2.2,zz]} castShadow><boxGeometry args={[.22,4.0,.22]}/><meshStandardMaterial color={steel} metalness:.35 roughness:.65/></mesh>))}
+    {[.65,2.15,3.65].map(y=><group key={y}>
+      <mesh position={[0,y,-1.58]}><boxGeometry args={[4.5,.14,.14]}/><meshStandardMaterial color={steel2} metalness:.25/></mesh>
+      <mesh position={[0,y,1.58]}><boxGeometry args={[4.5,.14,.14]}/><meshStandardMaterial color={steel2} metalness:.25/></mesh>
+      <mesh position={[-2.18,y,0]}><boxGeometry args={[.14,.14,3.2]}/><meshStandardMaterial color={steel2}/></mesh>
+      <mesh position={[2.18,y,0]}><boxGeometry args={[.14,.14,3.2]}/><meshStandardMaterial color={steel2}/></mesh>
+    </group>)}
+    {[-1.5,1.5].flatMap(zz=>[-1,1].map(side=><mesh key={zz+":"+side} position={[side*1.05,1.55,zz]} rotation={[0,0,side*.72]}><boxGeometry args={[.13,2.35,.13]}/><meshStandardMaterial color={yellow} metalness:.2/></mesh>))}
+    {/* top aggregate weigh hoppers with tapered discharge cones */}
+    {[-1.45,0,1.45].map((xx,i)=><group key={i} position={[xx,4.25,-1.65]}>
+      <mesh position={[0,.25,0]}><boxGeometry args={[1.25,.95,1.25]}/><meshStandardMaterial color={i===1?"#c4c8c2":"#87999a"} metalness:.3 flatShading/></mesh>
+      <mesh position={[0,-.45,0]}><coneGeometry args={[.66,.9,4]}/><meshStandardMaterial color={steel2} metalness:.25 flatShading/></mesh>
+      <mesh position={[0,-.95,0]}><cylinderGeometry args={[.16,.16,.32,8]}/><meshStandardMaterial color={dark}/></mesh>
+      <mesh position={[0,.76,0]}><boxGeometry args={[1.38,.12,1.38]}/><meshStandardMaterial color={yellow}/></mesh>
+    </group>)}
+    {/* weigh batcher and mixer chamber */}
+    <mesh position={[0,3.05,.05]} castShadow><boxGeometry args={[2.55,.78,1.55]}/><meshStandardMaterial color="#d5d1c5" metalness:.15 flatShading/></mesh>
+    <mesh position={[0,2.62,.05]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.72,.72,1.7,10]}/><meshStandardMaterial color="#687b7e" metalness:.45 roughness:.55/></mesh>
+    <mesh position={[0,2.62,.93]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.42,.42,.08,10]}/><meshStandardMaterial color={pink} metalness:.2/></mesh>
+    {/* cement weigh hopper and dust filter */}
+    <mesh position={[1.55,4.1,1.12]}><cylinderGeometry args={[.58,.58,1.45,10]}/><meshStandardMaterial color="#c8cbc4" metalness:.35/></mesh>
+    <mesh position={[1.55,4.92,1.12]}><cylinderGeometry args={[.7,.7,.18,10]}/><meshStandardMaterial color={steel}/></mesh>
+    <mesh position={[1.55,5.12,1.12]}><cylinderGeometry args={[.46,.58,.3,10]}/><meshStandardMaterial color="#e0ded4"/></mesh>
+    {[-.22,0,.22].map((v,i)=><mesh key={i} position={[1.55+v,5.36,1.12]}><boxGeometry args={[.09,.22,.09]}/><meshStandardMaterial color={steel}/></mesh>)}
+    {/* baghouse filter bank */}
+    <mesh position={[-2.45,3.55,-.35]}><boxGeometry args={[.9,2.0,1.25]}/><meshStandardMaterial color="#d7d4ca" metalness:.2/></mesh>
+    {[-.75,-.25,.25,.75].map((v,i)=><mesh key={i} position={[-2.45,3.55+v,-1.02]}><boxGeometry args={[.58,.07,.05]}/><meshStandardMaterial color={steel2}/></mesh>)}
+    <mesh position={[-2.45,4.65,-.35]}><boxGeometry args={[1.08,.18,1.42]}/><meshStandardMaterial color={pink}/></mesh>
+    {/* pipework, elbows and valves */}
+    <mesh position={[2.35,3.5,.55]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.09,.09,1.55,8]}/><meshStandardMaterial color="#d5c9a8" metalness:.4/></mesh>
+    <mesh position={[2.35,4.28,-.2]}><cylinderGeometry args={[.075,.075,1.45,8]}/><meshStandardMaterial color="#c4d0cb" metalness:.45/></mesh>
+    <mesh position={[2.35,3.55,-.2]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.22,.065,6,12,Math.PI]}/><meshStandardMaterial color="#e4b54d" metalness:.35/></mesh>
+    {/* access platforms and guard rails */}
+    {[1.55,3.55].map(y=><group key={y} position={[0,y,0]}>
+      <mesh position={[0,0,1.98]}><boxGeometry args={[4.7,.12,.7]}/><meshStandardMaterial color="#59696a"/></mesh>
+      {[-2.2,2.2].map(xx=><mesh key={xx} position={[xx,.52,2.25]}><boxGeometry args={[.08,1.0,.08]}/><meshStandardMaterial color={yellow}/></mesh>)}
+      <mesh position={[0,.95,2.25]}><boxGeometry args={[4.5,.08,.08]}/><meshStandardMaterial color={yellow}/></mesh>
+      <mesh position={[0,.52,2.25]}><boxGeometry args={[4.5,.06,.06]}/><meshStandardMaterial color={yellow}/></mesh>
+    </group>)}
+    {/* ladder and safety cage */}
+    {[-.28,.28].map(xx=><mesh key={xx} position={[xx,2.45,2.28]}><boxGeometry args={[.07,3.5,.07]}/><meshStandardMaterial color={yellow}/></mesh>)}
+    {Array.from({length:14},(_,i)=><mesh key={i} position={[0,.85+i*.24,2.28]}><boxGeometry args={[.62,.055,.07]}/><meshStandardMaterial color={yellow}/></mesh>)}
+    {/* stair flight on right */}
+    {Array.from({length:9},(_,i)=><mesh key={i} position={[2.85,.35+i*.22,-1.4+i*.22]}><boxGeometry args={[.72,.09,.25]}/><meshStandardMaterial color={steel2}/></mesh>)}
+    <mesh position={[2.85,1.3,-.5]} rotation={[.55,0,0]}><boxGeometry args={[.07,2.5,.07]}/><meshStandardMaterial color={yellow}/></mesh>
+    {/* ground-level control cabin with glazed front */}
+    <mesh position={[-2.0,1.25,2.0]} castShadow><boxGeometry args={[1.45,1.8,1.05]}/><meshStandardMaterial color={pink} flatShading/></mesh>
+    <mesh position={[-2.0,1.42,2.56]}><boxGeometry args={[1.08,.85,.035]}/><meshStandardMaterial color="#82bdc1" metalness:.2/></mesh>
+    <mesh position={[-2.0,1.42,2.59]}><boxGeometry args={[.06,.85,.025]}/><meshStandardMaterial color="#f4e9d8"/></mesh>
+    <mesh position={[-2.0,.38,2.56]}><boxGeometry args={[1.18,.12,.06]}/><meshStandardMaterial color={yellow}/></mesh>
+    {/* conveyor feed with rollers and side guards */}
+    <group position={[0,0,-2.65]} rotation={[0,0,-.34]}>
+      <mesh position={[0,1.5,0]}><boxGeometry args={[5.1,.2,.72]}/><meshStandardMaterial color={belt}/></mesh>
+      <mesh position={[0,1.64,0]}><boxGeometry args={[4.85,.07,.57]}/><meshStandardMaterial color="#343c3d"/></mesh>
+      {Array.from({length:15},(_,i)=><mesh key={i} position={[-2.3+i*.33,1.54,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.09,.09,.66,8]}/><meshStandardMaterial color="#9ca8a3" metalness:.4/></mesh>)}
+      {[-.39,.39].map(zz=><mesh key={zz} position={[0,1.84,zz]}><boxGeometry args={[5.1,.16,.08]}/><meshStandardMaterial color={yellow}/></mesh>)}
+      {[-1.9,0,1.9].map(xx=><mesh key={xx} position={[xx,.72,0]}><boxGeometry args={[.12,1.35,.12]}/><meshStandardMaterial color={steel}/></mesh>)}
+    </group>
+    {/* electrical motor, pump, gauges and warning panel */}
+    <mesh position={[2.5,.72,1.35]}><boxGeometry args={[.72,.62,.65]}/><meshStandardMaterial color="#527d78" metalness:.25/></mesh>
+    <mesh position={[2.5,.72,1.72]}><cylinderGeometry args={[.2,.2,.18,10]}/><meshStandardMaterial color="#b8c2bc" metalness:.5/></mesh>
+    <mesh position={[-2.0,2.2,2.58]}><boxGeometry args={[.44,.32,.05]}/><meshStandardMaterial color="#293c40"/></mesh>
+    <mesh position={[-2.0,2.2,2.62]}><boxGeometry args={[.18,.1,.025]}/><meshStandardMaterial color="#8bd0b5" emissive="#356c5a" emissiveIntensity:.25/></mesh>
+    <mesh position={[0,.36,2.52]}><boxGeometry args={[.55,.34,.06]}/><meshStandardMaterial color={yellow}/></mesh>
+  </group>
+}
+function PaverMachine({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.13,0]}><boxGeometry args={[6.2,.26,3.8]}/><meshStandardMaterial color="#b9b2a3"/></mesh>
+    {[-2.35,2.35].flatMap(xx=>[-1.25,1.25].map(zz=><mesh key={xx+":"+zz} position={[xx,1.8,zz]}><boxGeometry args={[.22,3.2,.22]}/><meshStandardMaterial color="#495f62" metalness:.3/></mesh>))}
+    <mesh position={[0,3.42,0]}><boxGeometry args={[5.2,.42,3.1]}/><meshStandardMaterial color="#d94d91" flatShading/></mesh>
+    <mesh position={[0,3.12,0]}><boxGeometry args={[2.5,.3,2.15]}/><meshStandardMaterial color="#e6b64d"/></mesh>
+    <mesh position={[0,2.48,0]}><boxGeometry args={[2.2,.9,1.85]}/><meshStandardMaterial color="#657b7d" metalness:.35/></mesh>
+    {[-.8,.8].map(xx=><mesh key={xx} position={[xx,2.0,0]}><cylinderGeometry args={[.12,.12,1.35,10]}/><meshStandardMaterial color="#b6c3bd" metalness:.65/></mesh>)}
+    <mesh position={[0,1.25,0]}><boxGeometry args={[4.3,.18,2.3]}/><meshStandardMaterial color="#9daaa3"/></mesh>
+    <mesh position={[0,.92,1.18]}><boxGeometry args={[4.5,.22,.28]}/><meshStandardMaterial color="#323d3e"/></mesh>
+    {/* mold cassette and individual cavities */}
+    <mesh position={[0,.77,0]}><boxGeometry args={[2.25,.22,1.65]}/><meshStandardMaterial color="#39484a" metalness:.45/></mesh>
+    {[-.72,-.24,.24,.72].flatMap(xx=>[-.48,0,.48].map(zz=><mesh key={xx+":"+zz} position={[xx,.91,zz]}><boxGeometry args={[.39,.08,.39]}/><meshStandardMaterial color="#d0d1c8"/></mesh>))}
+    {/* hydraulic pack, hoses and operator control */}
+    <mesh position={[-2.0,1.1,1.25]}><boxGeometry args={[.72,1.15,.55]}/><meshStandardMaterial color="#d94d91"/></mesh>
+    <mesh position={[-2.0,1.78,1.25]}><boxGeometry args={[.82,.18,.65]}/><meshStandardMaterial color="#e8b74d"/></mesh>
+    {[-.2,0,.2].map(v=><mesh key={v} position={[-1.58,1.35,1.25+v]} rotation={[0,0,-.5]}><cylinderGeometry args={[.035,.035,.82,6]}/><meshStandardMaterial color="#272f32"/></mesh>)}
+    <mesh position={[2.0,1.42,1.45]}><boxGeometry args={[.7,.9,.65]}/><meshStandardMaterial color="#4c777b"/></mesh>
+    <mesh position={[2.0,1.7,1.8]}><boxGeometry args={[.5,.3,.04]}/><meshStandardMaterial color="#a6d4d2"/></mesh>
+    {/* feed hopper */}
+    <mesh position={[0,2.7,-1.25]}><boxGeometry args={[2.2,.75,1.05]}/><meshStandardMaterial color="#b9c2bd" metalness:.25/></mesh>
+    <mesh position={[0,2.22,-1.25]}><coneGeometry args={[.78,.8,4]}/><meshStandardMaterial color="#75888a" metalness:.3/></mesh>
+    {/* outfeed conveyor and roller details */}
+    <group position={[0,0,2.15]}>
+      <mesh position={[0,.72,1.25]} rotation={[-.12,0,0]}><boxGeometry args={[4.1,.18,2.8]}/><meshStandardMaterial color="#303b3d"/></mesh>
+      {Array.from({length:10},(_,i)=><mesh key={i} position={[-1.75+i*.39,.84,1.25]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.075,.075,2.55,8]}/><meshStandardMaterial color="#aab5af" metalness:.5/></mesh>)}
+      {Array.from({length:12},(_,i)=><mesh key={"p"+i} position={[-1.45+(i%4)*.95,.99,.3+Math.floor(i/4)*.78]}><boxGeometry args={[.72,.18,.58]}/><meshStandardMaterial color={i%3===0?"#8d9996":"#b8c1bb"} flatShading/></mesh>)}
+    </group>
+    {/* guards, access ladder and warning lamps */}
+    {[-2.55,2.55].map(xx=><mesh key={xx} position={[xx,1.15,0]}><boxGeometry args={[.08,1.5,3.0]}/><meshStandardMaterial color="#e8b64c"/></mesh>)}
+    <mesh position={[0,3.68,0]}><boxGeometry args={[5.4,.08,3.2]}/><meshStandardMaterial color="#f0c55e"/></mesh>
+    <mesh position={[2.2,3.92,1.3]}><sphereGeometry args={[.12,8,6]}/><meshStandardMaterial color="#ef684e" emissive="#a52c1b" emissiveIntensity:.4/></mesh>
+  </group>
+}
+function AsphaltMixingPlant({x,z}:{x:number;z:number}){
+  return <group position={[x,0,z]}>
+    <mesh position={[0,.12,0]}><boxGeometry args={[7.8,.24,5.4]}/><meshStandardMaterial color="#bcb6a8"/></mesh>
+    {/* cold feed bins */}
+    {[-2.5,-.85,.85,2.5].map((xx,i)=><group key={i} position={[xx,0,-1.8]}>
+      <mesh position={[0,1.0,0]}><boxGeometry args={[1.25,1.8,1.35]}/><meshStandardMaterial color={i%2?"#9d9f96":"#777f7b"} metalness:.25/></mesh>
+      <mesh position={[0,.0,0]}><coneGeometry args={[.82,.72,4]}/><meshStandardMaterial color="#6e7774" metalness:.3/></mesh>
+      <mesh position={[0,1.96,0]}><boxGeometry args={[1.38,.12,1.48]}/><meshStandardMaterial color="#e5b54f"/></mesh>
+    </group>)}
+    {/* inclined cold-feed conveyor */}
+    <group position={[0,0,-.1]} rotation={[0,0,-.28]}>
+      <mesh position={[0,1.5,0]}><boxGeometry args={[6.1,.22,.82]}/><meshStandardMaterial color="#344246"/></mesh>
+      <mesh position={[0,1.66,0]}><boxGeometry args={[5.8,.07,.64]}/><meshStandardMaterial color="#202a2d"/></mesh>
+      {Array.from({length:14},(_,i)=><mesh key={i} position={[-2.7+i*.42,1.68,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.085,.085,.72,8]}/><meshStandardMaterial color="#9ba7a1" metalness:.45/></mesh>)}
+      {[-.46,.46].map(v=><mesh key={v} position={[0,1.93,v]}><boxGeometry args={[6,.16,.08]}/><meshStandardMaterial color="#e7b74d"/></mesh>)}
+    </group>
+    {/* rotary dryer drum */}
+    <mesh position={[.1,2.7,.8]} rotation={[Math.PI/2,0,.16]}><cylinderGeometry args={[.88,.88,4.0,12]}/><meshStandardMaterial color="#63777a" metalness:.55 roughness:.48/></mesh>
+    {[-1.45,-.65,.15,.95,1.7].map((v,i)=><mesh key={i} position={[v,2.7,.8]} rotation={[Math.PI/2,0,.16]}><torusGeometry args={[.91,.07,6,12]}/><meshStandardMaterial color="#d6b25d" metalness:.4/></mesh>)}
+    <mesh position={[-2.15,2.7,.8]} rotation={[Math.PI/2,0,.16]}><cylinderGeometry args={[.55,.55,.16,12]}/><meshStandardMaterial color="#273639"/></mesh>
+    {/* burner housing, fan and exhaust */}
+    <mesh position={[-2.65,2.72,.8]}><boxGeometry args={[1.0,1.05,1.25]}/><meshStandardMaterial color="#d94d91"/></mesh>
+    <mesh position={[-2.65,2.72,1.46]}><cylinderGeometry args={[.38,.38,.12,10]}/><meshStandardMaterial color="#e4c36a" metalness:.3/></mesh>
+    <mesh position={[-2.65,2.72,1.54]}><cylinderGeometry args={[.22,.22,.06,8]}/><meshStandardMaterial color="#34464a"/></mesh>
+    <mesh position={[1.95,4.25,.85]}><boxGeometry args={[1.35,2.2,1.5]}/><meshStandardMaterial color="#9da9a4" metalness:.25/></mesh>
+    <mesh position={[1.95,5.42,.85]}><cylinderGeometry args={[.55,.7,.35,10]}/><meshStandardMaterial color="#697d7e"/></mesh>
+    <mesh position={[1.95,6.45,.85]}><cylinderGeometry args={[.18,.18,1.8,8]}/><meshStandardMaterial color="#586d70" metalness:.4/></mesh>
+    <mesh position={[1.95,7.38,.85]}><coneGeometry args={[.3,.35,8]}/><meshStandardMaterial color="#4a5b5f"/></mesh>
+    {/* hot elevator, screen and mixing tower */}
+    <mesh position={[3.0,2.9,-.5]}><boxGeometry args={[.52,4.8,.62]}/><meshStandardMaterial color="#465b5f" metalness:.3/></mesh>
+    <mesh position={[3.0,5.2,-.5]}><boxGeometry args={[.9,.16,.9]}/><meshStandardMaterial color="#e6b84e"/></mesh>
+    <mesh position={[2.6,5.45,-.5]}><boxGeometry args={[2.0,1.4,1.65]}/><meshStandardMaterial color="#d7d6ca" metalness:.25/></mesh>
+    <mesh position={[2.6,6.2,-.5]}><boxGeometry args={[2.2,.16,1.85]}/><meshStandardMaterial color="#d94d91"/></mesh>
+    <mesh position={[2.6,4.6,-.5]}><coneGeometry args={[.7,.85,4]}/><meshStandardMaterial color="#697d7e"/></mesh>
+    {/* bitumen tank and pipe manifolds */}
+    {[-1.8,-.5].map((xx,i)=><group key={i} position={[xx,0,2.0]}>
+      <mesh position={[0,1.05,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.52,.52,1.7,10]}/><meshStandardMaterial color="#d4c9ae" metalness:.25/></mesh>
+      <mesh position={[0,1.05,.88]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.38,.38,.06,10]}/><meshStandardMaterial color="#68787a"/></mesh>
+      <mesh position={[0,1.7,0]}><cylinderGeometry args={[.12,.12,.45,8]}/><meshStandardMaterial color="#d94d91"/></mesh>
+      <mesh position={[0,.35,0]}><boxGeometry args={[1.25,.16,1.8]}/><meshStandardMaterial color="#48595c"/></mesh>
+    </group>)}
+    {/* stair tower, service platform, rails */}
+    <mesh position={[3.5,2.7,1.3]}><boxGeometry args={[1.4,.12,2.8]}/><meshStandardMaterial color="#52686a"/></mesh>
+    {[-.6,.6].map(xx=><mesh key={xx} position={[3.5+xx,3.2,1.3]}><boxGeometry args={[.07,1.1,.07]}/><meshStandardMaterial color="#e8b94f"/></mesh>)}
+    <mesh position={[3.5,3.75,1.3]}><boxGeometry args={[1.25,.07,.07]}/><meshStandardMaterial color="#e8b94f"/></mesh>
+    {/* operator cabin */}
+    <mesh position={[-3.15,1.25,1.9]}><boxGeometry args={[1.3,1.9,1.2]}/><meshStandardMaterial color="#d94d91"/></mesh>
+    <mesh position={[-3.15,1.38,2.53]}><boxGeometry args={[.95,.8,.04]}/><meshStandardMaterial color="#8ec6c9"/></mesh>
   </group>
 }
 function AggregateBay({x,z,color="#c3a77d"}:{x:number;z:number;color?:string}){
@@ -345,6 +487,9 @@ function Factory({locations,selected,onSelect,characterMode,showPins}:{locations
     </mesh>
     {/* Earth cut edge and perimeter fence trace the same polygon. */}
     {siteBuildings.map(b=>{const [x,z]=point(b.u,b.v);return <Building key={b.id} x={x} z={z} w={b.w} d={b.d} h={b.h} roof="#596b77"/>})}
+    {/* Dedicated product manufacturing assets, aligned to their existing facility points. */}
+    {(()=>{const [x,z]=point(480,482);return <PaverMachine x={x} z={z}/>})()}
+    {(()=>{const [x,z]=point(575,466);return <AsphaltMixingPlant x={x} z={z}/>})()}
     {/* Production and batching equipment is grouped at the same numbered positions as the plan. */}
     {[ [404,424],[707,376],[278,189],[383,115],[239,25],[164,40],[989,286] ].map(([u,v],i)=>{const [x,z]=point(u,v);return <BatchPlant key={i} x={x} z={z}/>})}
     {[ [575,466],[832,459],[859,389] ].map(([u,v],i)=>{const [x,z]=point(u,v);return <Conveyor key={i} x={x} z={z} rotation={i===0?-.18:.28}/>})}
@@ -426,7 +571,7 @@ export default function App(){
   const filtered=locations.filter(l=>(l.name+' '+l.location_no).toLowerCase().includes(query.toLowerCase()))
   return <main className="world-only">
     <KeyboardControls map={[{name:'forward',keys:['ArrowUp','w','W']},{name:'backward',keys:['ArrowDown','s','S']},{name:'left',keys:['ArrowLeft','a','A']},{name:'right',keys:['ArrowRight','d','D']}]}>
-      <Canvas shadows dpr={0.68} gl={{antialias:false,powerPreference:'high-performance',toneMapping:THREE.NoToneMapping}} camera={{position:[27,34,27],fov:34}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'} showPins={showPins}/></Canvas>
+      <Canvas shadows dpr={[1,1.5]} gl={{antialias:true,powerPreference:'high-performance',toneMapping:THREE.NoToneMapping}} camera={{position:[27,34,27],fov:34}}><Factory locations={locations} selected={selected} onSelect={setSelected} characterMode={mode==='character'} showPins={showPins}/></Canvas>
     </KeyboardControls>
     <div className="world-hud">
       <div className="world-brand"><span>BIS</span> BUMINDO WORLD <small>VIRTUAL FACTORY</small></div>
