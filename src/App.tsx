@@ -122,12 +122,15 @@ function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
 }
 function Tree({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>
-    <mesh position={[0,.48,0]}><boxGeometry args={[.32,.96,.32]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
-    <mesh position={[0,1.05,0]}><boxGeometry args={[1.25,.55,1.12]}/><meshStandardMaterial color="#397b45" flatShading/></mesh>
-    <mesh position={[-.25,1.38,.03]}><boxGeometry args={[.82,.55,.82]}/><meshStandardMaterial color="#559b4e" flatShading/></mesh>
-    <mesh position={[.28,1.62,-.03]}><boxGeometry args={[.72,.48,.78]}/><meshStandardMaterial color="#6caf55" flatShading/></mesh>
-    <mesh position={[0,1.9,0]}><boxGeometry args={[.44,.28,.48]}/><meshStandardMaterial color="#8bc76a" flatShading/></mesh>
-    <mesh position={[-.42,1.12,.45]}><boxGeometry args={[.22,.2,.12]}/><meshStandardMaterial color="#83bd5e" flatShading/></mesh>
+    <mesh position={[0,.52,0]} castShadow><cylinderGeometry args={[.19,.28,1.04,7]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
+    <mesh position={[0,.16,0]}><cylinderGeometry args={[.36,.36,.12,7]}/><meshStandardMaterial color="#9a7650" flatShading/></mesh>
+    <mesh position={[0,1.22,0]} castShadow><icosahedronGeometry args={[.88,0]}/><meshStandardMaterial color="#397b45" flatShading/></mesh>
+    <mesh position={[-.38,1.55,.08]} castShadow><icosahedronGeometry args={[.62,0]}/><meshStandardMaterial color="#559b4e" flatShading/></mesh>
+    <mesh position={[.42,1.58,-.08]} castShadow><icosahedronGeometry args={[.64,0]}/><meshStandardMaterial color="#6caf55" flatShading/></mesh>
+    <mesh position={[0,1.92,0]} castShadow><icosahedronGeometry args={[.46,0]}/><meshStandardMaterial color="#8bc76a" flatShading/></mesh>
+    <mesh position={[-.48,1.08,.47]}><icosahedronGeometry args={[.25,0]}/><meshStandardMaterial color="#83bd5e" flatShading/></mesh>
+    <mesh position={[.38,1.18,.48]}><icosahedronGeometry args={[.22,0]}/><meshStandardMaterial color="#478b4a" flatShading/></mesh>
+    <mesh position={[.08,1.62,.48]}><icosahedronGeometry args={[.16,0]}/><meshStandardMaterial color="#a6c96c" flatShading/></mesh>
   </group>
 }
 function PipeStorage({x,z}:{x:number;z:number}){
