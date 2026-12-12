@@ -140,78 +140,59 @@ function PerimeterFence(){
 function WalkableMascot(){
   const ref=useRef<THREE.Group>(null)
   const texture=useMemo(()=>{
-    const canvas=document.createElement('canvas')
-    canvas.width=128;canvas.height=48
-    const ctx=canvas.getContext('2d')!
-    const px=(x:number,y:number,w:number,h:number,c:string)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-    const outline='#343044',skin='#f4c4a5',hair='#292634',pink='#e63f91',lightPink='#ff91bd',white='#fff7e9',navy='#35445c',boot='#343744',gold='#f3c95c'
-    for(let frame=0;frame<4;frame++){
-      const ox=frame*32
-      // tiny pixel-art walk cycle: alternating boots and swinging hands
-      const step=[-2,0,2,0][frame]
-      // Hair silhouette behind the face
-      px(ox+9,11,14,14,outline);px(ox+8,14,16,12,hair);px(ox+7,17,4,15,outline);px(ox+21,17,4,15,outline)
-      px(ox+9,13,14,12,hair);px(ox+8,19,3,11,hair);px(ox+21,18,3,13,hair)
-      // Neck and face
-      px(ox+13,22,6,4,skin);px(ox+10,14,12,12,outline);px(ox+11,15,10,10,skin)
-      px(ox+10,15,2,5,hair);px(ox+20,15,2,5,hair)
-      // fringe
-      px(ox+10,13,12,4,hair);px(ox+12,16,3,3,hair);px(ox+17,15,3,4,hair)
-      // eyes, brows, nose, smile and cheek pixels
-      px(ox+12,19,2,1,outline);px(ox+18,19,2,1,outline)
-      px(ox+13,20,1,2,'#fff');px(ox+19,20,1,2,'#fff')
-      px(ox+15,22,2,1,'#d88d7b');px(ox+14,24,4,1,'#a84f68')
-      px(ox+11,22,2,1,'#ee9298');px(ox+19,22,2,1,'#ee9298')
-      // Safety helmet: brim, dome, ridge and BIS pink band
-      px(ox+7,12,18,3,outline);px(ox+9,8,14,5,outline);px(ox+11,6,10,3,outline)
-      px(ox+8,11,16,2,white);px(ox+10,8,12,4,white);px(ox+12,7,8,2,'#fffdf7')
-      px(ox+9,12,14,1,pink);px(ox+14,10,4,1,'#f4dce7')
-      // torso jacket with collar, zipper, company badge and pockets
-      px(ox+9,26,14,12,outline);px(ox+10,27,12,10,pink)
-      px(ox+14,26,4,2,white);px(ox+15,28,2,8,'#ffd5e5')
-      px(ox+11,31,3,3,lightPink);px(ox+18,31,3,3,'#c92c78')
-      px(ox+11,32,3,1,white);px(ox+18,32,3,1,white)
-      px(ox+15,30,1,1,gold);px(ox+15,34,1,1,gold)
-      // arms and yellow reflective cuffs, swinging per frame
-      const armL=frame===1?-1:frame===3?1:0,armR=-armL
-      px(ox+6,27+armL,4,8,outline);px(ox+7,28+armL,2,6,pink);px(ox+7,34+armL,2,2,gold);px(ox+7,36+armL,2,2,skin)
-      px(ox+22,27+armR,4,8,outline);px(ox+23,28+armR,2,6,pink);px(ox+23,34+armR,2,2,gold);px(ox+23,36+armR,2,2,skin)
-      // belt and navy work trousers
-      px(ox+11,37,10,2,outline);px(ox+12,37,8,1,gold)
-      px(ox+12,38,3,5,outline);px(ox+17,38,3,5,outline)
-      px(ox+13,38,2,4,navy);px(ox+17,38,2,4,navy)
-      // pixel boots with contrasting soles
-      px(ox+10+Math.max(0,-step),42,5,4,outline);px(ox+18+Math.max(0,step),42,5,4,outline)
-      px(ox+11+Math.max(0,-step),42,3,2,boot);px(ox+19+Math.max(0,step),42,3,2,boot)
-      px(ox+10+Math.max(0,-step),46,6,1,gold);px(ox+18+Math.max(0,step),46,6,1,gold)
-      // backpack edge and small radio aerial
-      px(ox+7,28,2,8,'#596b78');px(ox+6,26,2,3,'#596b78');px(ox+8,25,1,2,gold)
+    const canvas=document.createElement('canvas');canvas.width=192;canvas.height=64
+    const c=canvas.getContext('2d')!
+    const p=(x:number,y:number,w:number,h:number,col:string)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
+    const C={o:'#493b43',shadow:'#302c3c',skin:'#f5c9a5',skinShade:'#d99579',hair:'#49313a',hairHi:'#704451',pink:'#dc4b91',pinkHi:'#f47caf',pinkShade:'#a93270',white:'#fff3dc',navy:'#40516b',navyHi:'#667c96',boot:'#343746',sole:'#e9bd58',gold:'#f4cf68'}
+    for(let f=0;f<4;f++){
+      const ox=f*48,step=[-2,0,2,0][f],arm=[1,0,-1,0][f]
+      // rear hair and side locks
+      p(ox+15,13,19,18,C.o);p(ox+17,13,15,17,C.hair);p(ox+13,19,5,17,C.o);p(ox+31,19,5,17,C.o)
+      p(ox+14,21,4,13,C.hair);p(ox+32,20,4,14,C.hair);p(ox+17,12,5,4,C.hairHi);p(ox+25,11,6,4,C.hairHi)
+      // face, ears, cheeks
+      p(ox+17,17,15,16,C.o);p(ox+18,18,13,13,C.skin);p(ox+15,22,3,5,C.skinShade);p(ox+32,22,3,5,C.skinShade)
+      p(ox+20,25,2,3,C.shadow);p(ox+28,25,2,3,C.shadow);p(ox+21,25,1,1,C.white);p(ox+29,25,1,1,C.white)
+      p(ox+21,30,2,1,C.skinShade);p(ox+24,31,4,1,'#a95b65');p(ox+18,29,3,1,'#ed9c9b');p(ox+30,29,3,1,'#ed9c9b')
+      // layered fringe
+      p(ox+16,15,17,5,C.o);p(ox+18,14,13,5,C.hair);p(ox+18,18,5,4,C.hair);p(ox+26,17,5,4,C.hairHi)
+      // white work helmet with pixel shading, brim and pink BIS stripe
+      p(ox+12,12,24,5,C.o);p(ox+15,8,18,5,C.o);p(ox+19,6,10,3,C.o)
+      p(ox+14,12,20,3,C.white);p(ox+17,9,14,4,'#fff9eb');p(ox+20,7,8,2,'#fffdf7')
+      p(ox+15,14,18,1,C.pink);p(ox+21,10,7,1,'#d9d3ca')
+      // neck and pink company jacket
+      p(ox+22,32,7,4,C.skinShade);p(ox+15,35,19,16,C.o);p(ox+17,36,15,13,C.pink)
+      p(ox+18,37,5,8,C.pinkHi);p(ox+25,37,5,8,C.pinkShade);p(ox+23,36,3,3,C.white)
+      p(ox+24,39,1,8,'#ffe0ed');p(ox+18,43,4,3,'#f7a4c8');p(ox+28,43,3,3,'#b93478')
+      // reflective belt and navy work trousers
+      p(ox+18,49,13,3,C.gold);p(ox+23,49,3,2,C.o)
+      // arms with sleeves, cuffs and hands animate opposite each other
+      p(ox+11,37+arm,6,11,C.o);p(ox+12,38+arm,4,8,C.pink);p(ox+12,45+arm,4,2,C.gold);p(ox+13,47+arm,3,3,C.skin)
+      p(ox+33,37-arm,6,11,C.o);p(ox+34,38-arm,4,8,C.pink);p(ox+34,45-arm,4,2,C.gold);p(ox+34,47-arm,3,3,C.skin)
+      p(ox+18,51,6,8,C.o);p(ox+26,51,6,8,C.o);p(ox+19,52+Math.max(0,-step),4,6,C.navy);p(ox+27,52+Math.max(0,step),4,6,C.navyHi)
+      // safety boots and soles
+      p(ox+17+Math.max(0,-step),57,8,5,C.o);p(ox+27+Math.max(0,step),57,8,5,C.o)
+      p(ox+18+Math.max(0,-step),58,6,3,C.boot);p(ox+28+Math.max(0,step),58,6,3,C.boot)
+      p(ox+17+Math.max(0,-step),62,8,1,C.sole);p(ox+27+Math.max(0,step),62,8,1,C.sole)
+      // small radio and backpack strap
+      p(ox+14,36,3,12,'#667b83');p(ox+13,34,3,4,C.gold);p(ox+31,38,3,5,'#5b6674')
     }
-    const map=new THREE.CanvasTexture(canvas)
-    map.magFilter=THREE.NearestFilter;map.minFilter=THREE.NearestFilter;map.colorSpace=THREE.SRGBColorSpace
-    map.generateMipmaps=false;map.wrapS=THREE.ClampToEdgeWrapping;map.repeat.set(.25,1);map.offset.set(0,0)
-    return map
+    const t=new THREE.CanvasTexture(canvas);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.wrapS=THREE.ClampToEdgeWrapping;t.repeat.set(.25,1);return t
   },[])
   const [,get]=useKeyboardControls<'forward'|'backward'|'left'|'right'>()
   useFrame((state,delta)=>{
     if(!ref.current)return
-    const keys=get(),moving=keys.forward||keys.backward||keys.left||keys.right
-    const speed=3.1*delta
-    if(keys.forward)ref.current.position.z-=speed
-    if(keys.backward)ref.current.position.z+=speed
-    if(keys.left)ref.current.position.x-=speed
-    if(keys.right)ref.current.position.x+=speed
+    const k=get(),moving=k.forward||k.backward||k.left||k.right
+    const v=3.1*delta
+    if(k.forward)ref.current.position.z-=v;if(k.backward)ref.current.position.z+=v
+    if(k.left)ref.current.position.x-=v;if(k.right)ref.current.position.x+=v
     ref.current.position.x=THREE.MathUtils.clamp(ref.current.position.x,-22,22)
     ref.current.position.z=THREE.MathUtils.clamp(ref.current.position.z,-15,15)
-    const frame=moving?Math.floor(state.clock.elapsedTime*9)%4:0
-    texture.offset.x=frame*.25
-    ref.current.position.y=moving?Math.abs(Math.sin(state.clock.elapsedTime*9))*.025:Math.sin(state.clock.elapsedTime*2)*.012
+    texture.offset.x=(moving?Math.floor(state.clock.elapsedTime*8)%4:0)*.25
+    ref.current.position.y=moving?Math.abs(Math.sin(state.clock.elapsedTime*8))*.025:0
   })
   return <group ref={ref} position={[0,0,13]}>
-    <mesh position={[0,.025,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.43,12]}/><meshBasicMaterial color="#263c32" transparent opacity={.28}/></mesh>
-    <sprite position={[0,1.08,0]} scale={[1.55,2.35,1]}>
-      <spriteMaterial map={texture} transparent alphaTest={.08} depthWrite={false} sizeAttenuation/>
-    </sprite>
+    <mesh position={[0,.02,0]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.42,12]}/><meshBasicMaterial color="#283a31" transparent opacity={.28}/></mesh>
+    <sprite position={[0,1.22,0]} scale={[2.0,2.65,1]}><spriteMaterial map={texture} transparent alphaTest={.05} depthWrite={false} sizeAttenuation/></sprite>
   </group>
 }
 function Gatehouse({x,z}:{x:number;z:number}){
