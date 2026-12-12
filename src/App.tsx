@@ -54,22 +54,6 @@ const fallbackProducts: Product[] = [
 function Building({x,z,w,d,h=1.6,roof='#a84f82',wall='#e9c5d5'}:{x:number;z:number;w:number;d:number;h?:number;roof?:string;wall?:string}){
   const bays=Math.max(2,Math.floor(w/1.8))
   return <group position={[x,0,z]}>
-    <mesh position={[0,.12,0]} castShadow receiveShadow><boxGeometry args={[w+.5,.22,d+.5]}/><meshStandardMaterial color="#82796e" roughness={1}/></mesh>
-    <mesh position={[0,.25+h/2,0]} castShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={wall} roughness={1}/></mesh>
-    <mesh position={[0,h+.32,0]} rotation={[0,0,Math.PI/4]} castShadow><boxGeometry args={[w+.45,.16,Math.SQRT2*d+.45]}/><meshStandardMaterial color={roof} roughness={1} flatShading/></mesh>
-    <mesh position={[0,h+.48,0]}><boxGeometry args={[.18,.16,d+.5]}/><meshStandardMaterial color="#754566" flatShading/></mesh>
-    <mesh position={[0,h+.2,d/2+.02]}><boxGeometry args={[w+.12,.13,.12]}/><meshStandardMaterial color="#f4a4c7"/></mesh>
-    {Array.from({length:bays+1},(_,i)=><mesh key={i} position={[-w/2+i*w/bays,.58+h*.15,d/2+.025]}><boxGeometry args={[.09,h*.72,.05]}/><meshStandardMaterial color="#a78e98"/></mesh>)}
-    {Array.from({length:Math.max(1,Math.floor(w/3))},(_,i)=><group key={'door'+i} position={[-w/2+1.05+i*(w/Math.max(1,Math.floor(w/3))),.48,d/2+.065]}>
-      <mesh><boxGeometry args={[1.05,.92,.08]}/><meshStandardMaterial color="#456174"/></mesh>
-      <mesh position={[0,.51,.025]}><boxGeometry args={[1.15,.12,.1]}/><meshStandardMaterial color="#f4b4d0"/></mesh>
-    </group>)}
-    <mesh position={[w*.28,h+.72,-d*.28]}><cylinderGeometry args={[.18,.22,.75,7]}/><meshStandardMaterial color="#777e7c" flatShading/></mesh>
-    <mesh position={[0,.86,d/2+.075]}><boxGeometry args={[Math.min(2,w*.34),.2,.08]}/><meshStandardMaterial color="#fff0f5"/></mesh>
-  </group>
-}:{x:number;z:number;w:number;d:number;h?:number;roof?:string;wall?:string}){
-  const bays=Math.max(2,Math.floor(w/1.8))
-  return <group position={[x,0,z]}>
     <mesh position={[0,.12,0]} castShadow receiveShadow><boxGeometry args={[w+.55,.24,d+.55]}/><meshStandardMaterial color="#756b60" flatShading/></mesh>
     <mesh position={[0,.25+h/2,0]} castShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={wall} flatShading roughness={1}/></mesh>
     <mesh position={[0,h+.25,0]} castShadow><boxGeometry args={[w+.7,.28,d+.7]}/><meshStandardMaterial color={roof} flatShading/></mesh>
@@ -88,28 +72,12 @@ function Building({x,z,w,d,h=1.6,roof='#a84f82',wall='#e9c5d5'}:{x:number;z:numb
 }
 function YardStack({x,z,count=4}:{x:number;z:number;count?:number}){
   return <group position={[x,0,z]}>{Array.from({length:count},(_,i)=><group key={i} position={[0,.16+i*.31,0]}>
-    <mesh castShadow><boxGeometry args={[1.12,.25,.7]}/><meshStandardMaterial color={i%2?'#aaa9a3':'#d3d0c5'} roughness={.92}/></mesh>
-    <mesh position={[0,.13,.355]}><boxGeometry args={[1.04,.035,.025]}/><meshStandardMaterial color="#777e7d"/></mesh>
-    <mesh position={[-.49,.13,-.12]}><boxGeometry args={[.045,.045,.32]}/><meshStandardMaterial color="#e5e0d2"/></mesh>
-  </group>)}</group>
-}:{x:number;z:number;count?:number}){
-  return <group position={[x,0,z]}>{Array.from({length:count},(_,i)=><group key={i} position={[0,.16+i*.31,0]}>
     <mesh castShadow><boxGeometry args={[1.15,.27,.72]}/><meshStandardMaterial color={i%2?'#aaa9a3':'#d3d0c5'} flatShading/></mesh>
     <mesh position={[0,.145,.37]}><boxGeometry args={[1.08,.045,.035]}/><meshStandardMaterial color="#777e7d" flatShading/></mesh>
     <mesh position={[-.48,.145,-.12]}><boxGeometry args={[.06,.06,.36]}/><meshStandardMaterial color="#e5e0d2" flatShading/></mesh>
   </group>)}</group>
 }
 function Tree({x,z}:{x:number;z:number}){
-  return <group position={[x,0,z]}>
-    <mesh position={[0,.62,0]} castShadow><cylinderGeometry args={[.13,.22,1.25,7]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
-    <mesh position={[-.22,1.05,0]} rotation={[0,0,-.55]}><cylinderGeometry args={[.07,.1,.72,6]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
-    <mesh position={[.22,1.18,-.02]} rotation={[0,0,.48]}><cylinderGeometry args={[.06,.1,.68,6]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
-    <mesh position={[0,1.55,0]} scale={[.88,.78,.82]} castShadow><icosahedronGeometry args={[.95,1]}/><meshStandardMaterial color="#397b45" flatShading/></mesh>
-    <mesh position={[-.48,1.42,.12]} scale={[.62,.58,.65]}><icosahedronGeometry args={[.78,1]}/><meshStandardMaterial color="#559b4e" flatShading/></mesh>
-    <mesh position={[.48,1.68,-.08]} scale={[.62,.62,.64]}><icosahedronGeometry args={[.78,1]}/><meshStandardMaterial color="#6caf55" flatShading/></mesh>
-    <mesh position={[.02,2.08,0]} scale={[.48,.48,.5]}><icosahedronGeometry args={[.68,1]}/><meshStandardMaterial color="#8bc76a" flatShading/></mesh>
-  </group>
-}:{x:number;z:number}){
   return <group position={[x,0,z]}>
     <mesh position={[0,.48,0]}><boxGeometry args={[.32,.96,.32]}/><meshStandardMaterial color="#805438" flatShading/></mesh>
     <mesh position={[0,1.05,0]}><boxGeometry args={[1.25,.55,1.12]}/><meshStandardMaterial color="#397b45" flatShading/></mesh>
@@ -151,15 +119,6 @@ function SafetyMarkings(){
 }
 function StorageSilo({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>
-    <mesh position={[0,1.25,0]} castShadow><cylinderGeometry args={[.72,.78,2.25,10]}/><meshStandardMaterial color="#c4c8bd" flatShading/></mesh>
-    <mesh position={[0,2.42,0]}><coneGeometry args={[.83,.55,10]}/><meshStandardMaterial color="#73818a" flatShading/></mesh>
-    <mesh position={[0,.13,0]}><cylinderGeometry args={[.8,.82,.22,10]}/><meshStandardMaterial color="#65757b" flatShading/></mesh>
-    <mesh position={[.75,1.2,0]}><cylinderGeometry args={[.045,.045,2.05,6]}/><meshStandardMaterial color="#596a70"/></mesh>
-    {Array.from({length:8},(_,i)=><mesh key={i} position={[.75, .35+i*.24, .03]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.035,.035,.32,6]}/><meshStandardMaterial color="#87979a"/></mesh>)}
-    <mesh position={[0,2.75,0]}><cylinderGeometry args={[.14,.18,.22,8]}/><meshStandardMaterial color="#e5e0d1" flatShading/></mesh>
-  </group>
-}:{x:number;z:number}){
-  return <group position={[x,0,z]}>
     <mesh position={[0,1.32,0]} castShadow><cylinderGeometry args={[.72,.72,2.35,8]}/><meshStandardMaterial color="#c4c8bd" flatShading/></mesh>
     <mesh position={[0,2.56,0]}><coneGeometry args={[.82,.58,8]}/><meshStandardMaterial color="#73818a" flatShading/></mesh>
     <mesh position={[0,.14,0]}><cylinderGeometry args={[.8,.8,.24,8]}/><meshStandardMaterial color="#65757b" flatShading/></mesh>
@@ -169,17 +128,6 @@ function StorageSilo({x,z}:{x:number;z:number}){
   </group>
 }
 function Conveyor({x,z,rotation=0}:{x:number;z:number;rotation?:number}){
-  return <group position={[x,0,z]} rotation={[0,rotation,0]}>
-    <mesh position={[0,1.18,0]} rotation={[0,0,-.18]} castShadow><boxGeometry args={[5,.18,.68]}/><meshStandardMaterial color="#303d42" flatShading/></mesh>
-    <mesh position={[0,1.29,0]} rotation={[0,0,-.18]}><boxGeometry args={[4.72,.055,.52]}/><meshStandardMaterial color="#d6ad45"/></mesh>
-    {[-2.15,-1.1,0,1.1,2.15].map((p)=><mesh key={p} position={[p,.9,0]} rotation={[0,0,-.18]}><cylinderGeometry args={[.07,.07,.82,7]}/><meshStandardMaterial color="#68787a" flatShading/></mesh>)}
-    {[-2,0,2].map((p)=><group key={p} position={[p,.42,0]}>
-      <mesh position={[0,.35,0]} rotation={[0,0,-.18]}><cylinderGeometry args={[.055,.07,1.0,6]}/><meshStandardMaterial color="#68787a" flatShading/></mesh>
-      <mesh position={[0,.55,0]}><boxGeometry args={[.56,.09,.78]}/><meshStandardMaterial color="#9aa4a0"/></mesh>
-      <mesh position={[0,.25,.32]} rotation={[0,0,-.45]}><cylinderGeometry args={[.035,.035,.72,6]}/><meshStandardMaterial color="#68787a"/></mesh>
-    </group>)}
-  </group>
-}:{x:number;z:number;rotation?:number}){
   return <group position={[x,0,z]} rotation={[0,rotation,0]}>
     <mesh position={[0,1.05,0]} rotation={[0,0,-.18]} castShadow><boxGeometry args={[5,.24,.78]}/><meshStandardMaterial color="#37464b" flatShading/></mesh>
     <mesh position={[0,1.19,0]} rotation={[0,0,-.18]}><boxGeometry args={[4.7,.08,.58]}/><meshStandardMaterial color="#252f33" flatShading/></mesh>
@@ -262,14 +210,6 @@ function WalkableMascot(){
 }
 function Gatehouse({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>
-    <mesh position={[0,.65,0]} castShadow><boxGeometry args={[1.8,1.3,1.5]}/><meshStandardMaterial color="#f0d8df" roughness={1}/></mesh>
-    <mesh position={[0,1.34,0]} rotation={[0,0,Math.PI/4]}><boxGeometry args={[2.1,.16,2.0]}/><meshStandardMaterial color="#a74779" flatShading/></mesh>
-    <mesh position={[0,.84,.77]}><boxGeometry args={[.92,.52,.04]}/><meshStandardMaterial color="#4c7183"/></mesh>
-    <mesh position={[0,.18,1.25]}><cylinderGeometry args={[.055,.055,3.8,6]}/><meshStandardMaterial color="#e84c91"/></mesh>
-    <mesh position={[.72,.42,.79]}><boxGeometry args={[.12,.25,.04]}/><meshStandardMaterial color="#f4d078"/></mesh>
-  </group>
-}:{x:number;z:number}){
-  return <group position={[x,0,z]}>
     <mesh position={[0,.65,0]} castShadow><boxGeometry args={[1.8,1.3,1.5]}/><meshStandardMaterial color="#f0d8df" flatShading/></mesh>
     <mesh position={[0,1.34,0]}><boxGeometry args={[2.05,.18,1.75]}/><meshStandardMaterial color="#a74779" flatShading/></mesh>
     <mesh position={[0,.84,.77]}><boxGeometry args={[.92,.52,.04]}/><meshStandardMaterial color="#4c7183" flatShading/></mesh>
@@ -288,17 +228,6 @@ function Weighbridge({x,z}:{x:number;z:number}){
 }
 function BatchPlant({x,z}:{x:number;z:number}){
   return <group position={[x,0,z]}>
-    <mesh position={[0,1.05,0]} castShadow><cylinderGeometry args={[.72,.95,1.75,8]}/><meshStandardMaterial color="#8a9694" flatShading/></mesh>
-    <mesh position={[0,2.05,0]}><cylinderGeometry args={[.92,.92,.22,8]}/><meshStandardMaterial color="#e1d8c9" flatShading/></mesh>
-    <mesh position={[0,2.35,0]}><cylinderGeometry args={[.52,.72,.42,8]}/><meshStandardMaterial color="#718184" flatShading/></mesh>
-    <mesh position={[0,2.68,0]}><coneGeometry args={[.58,.3,8]}/><meshStandardMaterial color="#e5e1d7" flatShading/></mesh>
-    {[-.52,.52].map(v=><mesh key={v} position={[v,.62,.4]}><cylinderGeometry args={[.06,.06,1.15,6]}/><meshStandardMaterial color="#586a70"/></mesh>)}
-    <mesh position={[.88,.8,0]} rotation={[0,0,-.38]}><boxGeometry args={[1.9,.16,.28]}/><meshStandardMaterial color="#39484c" flatShading/></mesh>
-    <mesh position={[.88,.92,0]} rotation={[0,0,-.38]}><boxGeometry args={[1.72,.05,.2]}/><meshStandardMaterial color="#e9bd4d"/></mesh>
-    <mesh position={[-.9,1.7,0]}><cylinderGeometry args={[.12,.12,.5,7]}/><meshStandardMaterial color="#65777b"/></mesh>
-  </group>
-}:{x:number;z:number}){
-  return <group position={[x,0,z]}>
     <mesh position={[0,1.3,0]} castShadow><boxGeometry args={[1.25,2.15,1.15]}/><meshStandardMaterial color="#8a9694" flatShading/></mesh>
     <mesh position={[0,2.52,0]}><boxGeometry args={[1.8,.32,1.6]}/><meshStandardMaterial color="#e1d8c9" flatShading/></mesh>
     <mesh position={[0,2.82,0]}><cylinderGeometry args={[.42,.5,.36,8]}/><meshStandardMaterial color="#718184" flatShading/></mesh>
@@ -309,13 +238,6 @@ function BatchPlant({x,z}:{x:number;z:number}){
   </group>
 }
 function AggregateBay({x,z,color="#9b8c73"}:{x:number;z:number;color?:string}){
-  return <group position={[x,0,z]}>
-    <mesh position={[0,.34,0]}><boxGeometry args={[2.45,.68,2.25]}/><meshStandardMaterial color="#858b83" flatShading/></mesh>
-    <mesh position={[-.35,.72,-.22]} rotation={[0,.18,0]}><coneGeometry args={[1.0,.92,7,3]}/><meshStandardMaterial color={color} flatShading/></mesh>
-    <mesh position={[.38,.76,.28]} rotation={[.12,.5,0]}><coneGeometry args={[.82,1.0,7,3]}/><meshStandardMaterial color={color} flatShading/></mesh>
-    {[-1.08,1.08].map(v=><mesh key={v} position={[v,.42,0]}><boxGeometry args={[.12,.84,2.2]}/><meshStandardMaterial color="#777d77" flatShading/></mesh>)}
-  </group>
-}:{x:number;z:number;color?:string}){
   return <group position={[x,0,z]}>
     <mesh position={[0,.38,0]}><boxGeometry args={[2.45,.76,2.25]}/><meshStandardMaterial color="#858b83" flatShading/></mesh>
     <mesh position={[0,.82,0]}><boxGeometry args={[2.15,.12,1.95]}/><meshStandardMaterial color={color} flatShading/></mesh>
